@@ -1,0 +1,17 @@
+{
+  "name": "kyle-xmd",
+  "version": "1.0.0",
+  "description": "Multi Device WhatsApp Bot by Kyle-Tech2027",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "author": "Kyle-Tech2027",
+  "license": "MIT",
+  "dependencies": {
+    "@whiskeysockets/baileys": "^6.7.18",
+    "pino": "^9.6.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
