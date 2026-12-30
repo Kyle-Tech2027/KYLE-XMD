@@ -29,6 +29,7 @@ app.post('/pair', async (req, res) => {
       }, 3000)
     }
     sock.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
+      console.log('CONNECTION:', connection, lastDisconnect?.error?.output?.statusCode)
       if (connection === 'open') {
         await new Promise(r => setTimeout(r, 3000))
         try {
