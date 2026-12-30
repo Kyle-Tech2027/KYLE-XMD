@@ -43,7 +43,7 @@ Dont forget to fork 🍴 & star 🌟 repo😇
 ---
 
 <p align="center">
-  <img src="https://files.catbox.moe/g0yxjs.gif" alt="KYLE XMD" width="800" style="border-radius: 10px;">
+  <img src="https://files.catbox.moe/ph6psa.gif" alt="KYLE XMD" width="800" style="border-radius: 10px;">
 </p>
 
 <p align="center">
@@ -181,6 +181,22 @@ Dont forget to fork 🍴 & star 🌟 repo😇
 </p>
 
 <pre>Made By Kyle-Tech2027 From Dodoma, Tanzania 🇹🇿</pre>
+
+---
+
+<h2 align="center">📞 Contact Me</h2>
+
+<p align="center">
+  <a href="https://whatsapp.com/channel/0029VbBpYx9GehEHeCYV3j0e">
+    <img title="WhatsApp Channel" src="https://img.shields.io/badge/Join-My%20WhatsApp%20Channel-25D366?style=for-the-badge&logo=whatsapp&logoColor=white">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://wa.me/255756886492">
+    <img title="WhatsApp" src="https://img.shields.io/badge/Chat%20Me-+255%20756%20886%20492-25D366?style=for-the-badge&logo=whatsapp&logoColor=white">
+  </a>
+</p>
 
 ---
 
