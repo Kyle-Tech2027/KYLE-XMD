@@ -21,13 +21,13 @@ const findUrl = (o, exts) => {
 }
 const MENUS = {
   aimenu: ['🤖 AI MENU', 'ai gpt'],
-  downloadmenu: ['📁 DOWNLOAD MENU', 'facebook fb ig instagram play song sticker tiktok tiktokaudio toimage tt twitter video x ytmp3 ytmp4'],
+  downloadmenu: ['📂 DOWNLOAD MENU', 'facebook fb ig instagram play song sticker tiktok tiktokaudio toimage tt twitter video x ytmp3 ytmp4'],
   groupmenu: ['👥 GROUP MENU', 'add antilink demote groupinfo hidetag kick link mute promote revoke setdesc setname tagall unmute welcome'],
-  searchmenu: ['🔍 SEARCH MENU', 'bible define geoip github npm quran translate weather wiki'],
-  funmenu: ['😺 FUN MENU', '8ball advice cat compliment dare dog fact fox hack insult jokes panda pickupline quotes rate roast ship simp stupidcheck truth truthordare wyr'],
+  searchmenu: ['🔎 SEARCH MENU', 'bible define geoip github npm quran translate weather wiki'],
+  funmenu: ['😹 FUN MENU', '8ball advice cat compliment dare dog fact fox hack insult jokes panda pickupline quotes rate roast ship simp stupidcheck truth truthordare wyr'],
   gamesmenu: ['🎮 GAMES MENU', 'coin dice riddle rps'],
   economymenu: ['💰 ECONOMY MENU', 'bal beg daily dep gamble lb rich rob slots with work'],
-  toolsmenu: ['🛠️ TOOLS MENU', 'base64 bmi calculate currency date dbinary delete ebinary fliptext genpass myip pp qrcode remind runtime shorten time tinyurl trackip vv whoami'],
+  toolsmenu: ['🧰 TOOLS MENU', 'base64 bmi calculate currency date dbinary delete ebinary fliptext genpass myip pp qrcode remind runtime shorten time tinyurl trackip vv whoami'],
   settingsmenu: ['⚙️ SETTINGS MENU', 'addbadword addcountrycode addignorelist addmenuimage addmenuvideo addsudo allvar alwaysonline antiaudio antiban antibug anticall antichannelpost anticontact antidelete antideletestatus antidocument antiedit antiforward antigif antigroupcall antiimage antilocation antimessage antipoll antireaction antistatusmention antisticker antivideo antiviewonce antivoice approve autobio autoblock autoreact autoreactchannel autoreactgroupstatus autoreactstatus autoread autorecord autorecordtyping autoreplystatus autosavegroupstatus autosaverepliedstatus autosavestatus autosend autotype autoviewgroupstatus autoviewstatus blocklist chr clearchat clearmenuimages clearmenuvideos consolemessages delalternatenumber delanticallmsg delcountrycode deletebadword delgfilter delgoodbye delignorelist delpfilter delsudo delvar delwelcome disable enable forward getid getsettings getvar gfilter groupaddprivacy groupguard lastseen listcountrycode listdisabled listgfilter listpfilter listwarn mention menustyle mode mute mutelist mypp mystatus onlineprivacy pfilter readprivacy reject removepp resetaza resetsetting resetwarn set setalive setanticallmsg setbio setbotname setchannelreactemoji setcontextlink setfont setgoodbye setmenuimage setmenuvideo setname setownername setownernumber setprefix setsecondnumber setstatusemoji setstatusreplymessage setstickerauthor setstickerpackname settimezone setvar setwarn setwatermark showanticallmsg systemstatus testanticallmsg unblock unmute warmup'],
   ownermenu: ['👑 OWNER MENU', 'alive block botstatus getsession owner ping unblock uptime']
 }
@@ -120,33 +120,97 @@ async function run() {
       if (MENUS[cmd]) return reply(menuText(MENUS[cmd]))
       switch (cmd) {
         case 'menu': {
-          const rows = [['🗂️ ALLMENU','.allmenu'],['🤖 AI','.aimenu'],['📁 DOWNLOAD','.downloadmenu'],['👥 GROUP','.groupmenu'],['🔍 SEARCH','.searchmenu'],['😺 FUN','.funmenu'],['🎮 GAMES','.gamesmenu'],['💰 ECONOMY','.economymenu'],['🛠️ TOOLS','.toolsmenu'],['⚙️ SETTINGS','.settingsmenu'],['👑 OWNER','.ownermenu']].map(([title,id]) => ({ title, id }))
+          const now = new Date()
+          const time = now.toLocaleTimeString('en-GB', { timeZone: 'Africa/Dar_es_Salaam' })
+          const date = now.toLocaleDateString('en-GB', { timeZone: 'Africa/Dar_es_Salaam', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+          const total = Object.values(MENUS).reduce((a, [, c]) => a + c.split(' ').length, 0)
+          const caption =
+`╭━━《 *ᴋʏʟᴇ-xᴍᴅ ᴠ3* 》━┈⊷
+┃✦╭─────────────┈⊷
+┃✦│▸ Total Cmds : *${total}*
+┃✦│▸ Time : ${time}
+┃✦│▸ Date : ${date}
+┃✦│▸ Prefix : *${PREFIX}*
+┃✦│▸ Mode : *${MODE}*
+┃✦│▸ Panel : *${PANEL}*
+┃✦│▸ Owner : *${OWNERNAME}*
+┃✦╰─────────────┈⊷
+╰━━━━━━━━━━━━━━━━┈⊷
+
+🗂️ *ALLMENU*
+
+👥 *GROUP*
+
+🏷️ *MAIN*
+
+👑 *OWNER*
+
+🪅 *CONVERTER*
+
+🔎 *SEARCH*
+
+🧰 *TOOLS*
+
+📂 *DOWNLOAD*
+
+😹 *FUN*
+
+🤖 *AI*
+
+_${BOTNAME}@2027_
+
+${OWNERNAME} - ${BOTNAME}`
+          const count = k => MENUS[k][1].split(' ').length
+          const rows = [
+            { title: '🗂️ ALLMENU', description: 'All commands', id: '.allmenu' },
+            { title: '👥 GROUP', description: count('groupmenu') + ' commands', id: '.groupmenu' },
+            { title: '🏷️ MAIN', description: '6 commands', id: '.mainmenu' },
+            { title: '👑 OWNER', description: count('ownermenu') + ' commands', id: '.ownermenu' },
+            { title: '📄 Owner Menu List', description: 'Owner settings buttons', id: '.settingsmenu' },
+            { title: '🪅 CONVERTER', description: '7 commands', id: '.convertermenu' },
+            { title: '🔎 SEARCH', description: count('searchmenu') + ' commands', id: '.searchmenu' },
+            { title: '🧰 TOOLS', description: count('toolsmenu') + ' commands', id: '.toolsmenu' },
+            { title: '📂 DOWNLOAD', description: count('downloadmenu') + ' commands', id: '.downloadmenu' },
+            { title: '😹 FUN', description: count('funmenu') + ' commands', id: '.funmenu' },
+            { title: '🤖 AI', description: count('aimenu') + ' commands', id: '.aimenu' }
+          ]
           const media = await prepareWAMessageMedia({ image: { url: MENU_IMAGE } }, { upload: sock.waUploadToServer }).catch(() => null)
           const content = generateWAMessageFromContent(from, {
             viewOnceMessage: { message: { interactiveMessage: proto.Message.InteractiveMessage.create({
-              body: proto.Message.InteractiveMessage.Body.create({ text: `*${BOTNAME}*\nOwner: ${OWNERNAME}\nPanel: ${PANEL}\nMode: ${MODE}\nChagua menu 👇` }),
-              footer: proto.Message.InteractiveMessage.Footer.create({ text: '© Kyle Boy Tech' }),
+              body: proto.Message.InteractiveMessage.Body.create({ text: caption }),
+              footer: proto.Message.InteractiveMessage.Footer.create({ text: OWNERNAME + ' - ' + BOTNAME }),
               header: proto.Message.InteractiveMessage.Header.create({
-                title: BOTNAME + ' v3.3.1',
+                title: BOTNAME,
                 hasMediaAttachment: !!media,
                 ...(media ? { imageMessage: media.imageMessage } : {})
               }),
               nativeFlowMessage: proto.Message.InteractiveMessage.NativeFlowMessage.create({
-                buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: '☰ MENU', sections: [{ title: BOTNAME, rows }] }) }]
+                buttons: [
+                  { name: 'single_select', buttonParamsJson: JSON.stringify({ title: '📂 CATEGORY', sections: [{ title: 'Choose a menu', rows }] }) },
+                  { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '↩ UPTIME', id: '.uptime' }) },
+                  { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '↩ PING', id: '.ping' }) }
+                ]
               })
             }) } }
           }, { quoted: m })
-          await sock.relayMessage(from, content.message, { messageId: content.key.id })
+          try {
+            await sock.relayMessage(from, content.message, { messageId: content.key.id })
+          } catch (e) {
+            console.log('MENU ERROR:', e.message)
+            await sock.sendMessage(from, { image: { url: MENU_IMAGE }, caption }, { quoted: m })
+          }
           return
         }
+        case 'mainmenu': return reply('┏▣ ◈ *🏷️ MAIN MENU* ◈\n│➽ menu\n│➽ allmenu\n│➽ ping\n│➽ alive\n│➽ owner\n│➽ runtime\n┗▣')
+        case 'convertermenu': return reply('┏▣ ◈ *🪅 CONVERTER MENU* ◈\n│➽ sticker\n│➽ toimage\n│➽ base64\n│➽ ebinary\n│➽ dbinary\n│➽ fliptext\n│➽ qrcode\n┗▣')
         case 'allmenu': case 'help': {
           const used = process.memoryUsage().rss / 1024 / 1024
-          const total = os.totalmem() / 1024 / 1024 / 1024
-          const pct = Math.min(100, Math.round(used / 1024 / total * 100))
+          const totalMem = os.totalmem() / 1024 / 1024 / 1024
+          const pct = Math.min(100, Math.round(used / 1024 / totalMem * 100))
           const bar = '█'.repeat(Math.round(pct / 10)) + '░'.repeat(10 - Math.round(pct / 10))
           const speed = Math.max(0, Date.now() - m.messageTimestamp * 1000)
           const more = '\u200e'.repeat(400)
-          return reply(`┏▣ ◈ *${BOTNAME}* ◈\n┃ *ᴏᴡɴᴇʀ* : ✮⃝⃝ ⃝𝐊𝐘𝐋𝐄_𝐁𝐎𝐘✮⃝⃝ ⃝\n┃ *ᴘʀᴇғɪx* : [ ${PREFIX} ]\n┃ *ᴘᴀɴᴇʟ* : ${PANEL}\n┃ *ᴘʟᴜɢɪɴs* : 230\n┃ *ᴍᴏᴅᴇ* : ${MODE}\n┃ *ᴠᴇʀsɪᴏɴ* : 3.3.1\n┃ *sᴘᴇᴇᴅ* : ${speed}ms\n┃ *ᴜsᴀɢᴇ* : ${used.toFixed(0)} MB of ${total.toFixed(0)} GB\n┃ *ʀᴀᴍ:* [${bar}] ${pct}%\n┗▣\n${more}\n` + Object.values(MENUS).map(menuText).join('\n\n'))
+          return reply(`┏▣ ◈ *${BOTNAME}* ◈\n┃ *ᴏᴡɴᴇʀ* : ${OWNERNAME}\n┃ *ᴘʀᴇғɪx* : [ ${PREFIX} ]\n┃ *ᴘᴀɴᴇʟ* : ${PANEL}\n┃ *ᴘʟᴜɢɪɴs* : 230\n┃ *ᴍᴏᴅᴇ* : ${MODE}\n┃ *ᴠᴇʀsɪᴏɴ* : 3.3.1\n┃ *sᴘᴇᴇᴅ* : ${speed}ms\n┃ *ᴜsᴀɢᴇ* : ${used.toFixed(0)} MB of ${totalMem.toFixed(0)} GB\n┃ *ʀᴀᴍ:* [${bar}] ${pct}%\n┗▣\n${more}\n` + Object.values(MENUS).map(menuText).join('\n\n'))
         }
         case 'getsession': case 'sessionid': {
           if (!isOwner) return reply('Owner tu 👑')
@@ -158,8 +222,8 @@ async function run() {
         }
         case 'mode': if (!isOwner) return reply('Owner tu'); MODE = q === 'private' ? 'private' : 'public'; return reply('Mode: ' + MODE)
         case 'setprefix': if (!isOwner || !q) return reply('.setprefix !'); PREFIX = q[0]; return reply('Prefix: ' + PREFIX)
-        case 'setbotname': if (!isOwner) return; BOTNAME = q; return reply('Bot: ' + q)
-        case 'setownername': if (!isOwner) return; OWNERNAME = q; return reply('Owner: ' + q)
+        case 'setbotname': if (!isOwner || !q) return reply('.setbotname KYLE XMD'); BOTNAME = q; return reply('Bot: ' + q)
+        case 'setownername': if (!isOwner || !q) return reply('.setownername Kyle_Boy'); OWNERNAME = q; return reply('Owner: ' + q + ' ✅')
         case 'getsettings': case 'allvar': return reply(Object.entries(settings).map(([k,v]) => `${k}: ${v ? 'ON' : 'OFF'}`).join('\n') || 'Hakuna ON')
         case 'resetsetting': if (!isOwner) return; Object.keys(settings).forEach(k => delete settings[k]); return reply('Reset ✅')
         case 'addbadword': if (!isOwner || !q) return; badwords.push(q.toLowerCase()); return reply('Added: ' + q)
@@ -178,7 +242,7 @@ async function run() {
         case 'readprivacy': if (!isOwner) return; await sock.updateReadReceiptsPrivacy(q || 'all'); return reply('Read ' + (q || 'all'))
         case 'clearchat': return reply('Futa chat mwenyewe')
         case 'forward': if (!quoted?.quotedMessage) return reply('Reply, .forward'); return sock.sendMessage(OWNER + '@s.whatsapp.net', { forward: { key: m.key, message: quoted.quotedMessage } })
-        case 'systemstatus': return reply(`${BOTNAME}\nPanel: ${PANEL}\nMode: ${MODE}\nPrefix: ${PREFIX}`)
+        case 'systemstatus': return reply(`${BOTNAME}\nOwner: ${OWNERNAME}\nPanel: ${PANEL}\nMode: ${MODE}\nPrefix: ${PREFIX}`)
         case 'menustyle': case 'setfont': case 'settimezone': case 'setwatermark': case 'setstickerauthor': case 'setstickerpackname': case 'setalive': case 'setstatusemoji': case 'setsecondnumber': case 'setownernumber': case 'setcontextlink': case 'setchannelreactemoji': case 'setstatusreplymessage': case 'setanticallmsg': case 'setvar': case 'setwarn': case 'set': case 'setgoodbye':
           if (!isOwner) return reply('Owner tu'); settings[cmd] = q; return reply(cmd + ' = ' + q)
         case 'getvar': return reply(settings['set' + q] || settings[q] || 'haijawekwa')
@@ -188,7 +252,7 @@ async function run() {
         case 'gfilter': case 'pfilter': case 'listgfilter': case 'listpfilter': case 'listwarn': case 'resetwarn': case 'listcountrycode': case 'addcountrycode': case 'listdisabled': case 'disable': case 'enable': return reply(cmd + ': ' + (q || 'ON ✅'))
         case 'ping': return reply(`🏓 ${Math.max(0, Date.now() - m.messageTimestamp * 1000)}ms`)
         case 'alive': return reply('Niko hai 🔥 ' + BOTNAME)
-        case 'owner': return reply('wa.me/' + OWNER)
+        case 'owner': return reply(`${OWNERNAME}\nwa.me/${OWNER}`)
         case 'whoami': return reply('+' + senderNum)
         case 'time': return reply(new Date().toLocaleString('en-GB', { timeZone: 'Africa/Dar_es_Salaam' }))
         case 'date': return reply(new Date().toLocaleDateString('en-GB', { timeZone: 'Africa/Dar_es_Salaam' }))
