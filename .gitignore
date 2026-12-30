@@ -1,4 +1,4 @@
 node_modules/
-.env
 session/
-npm-debug.log*
+.env
+*.log
