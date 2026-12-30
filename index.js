@@ -3,7 +3,7 @@ import pino from 'pino'
 import os from 'os'
 import fs from 'fs'
 import { Sticker, StickerTypes } from 'wa-sticker-formatter'
-import express from 'express'
+
 const OWNER = '255758640946'
 const REPO = 'https://github.com/Kyle-Tech2027/KYLE-XMD'
 const CHANNEL = 'https://whatsapp.com/channel/0029VbBpYx9GehEHeCYV3j0e'
@@ -62,37 +62,7 @@ const header = () => {
 ╰━━━━━━━━━━━━━━━━┈⊷`
 }
 const footer = `_Kyle-Xmd@2027_\n\n> ${REPO}\n${OWNERNAME} - Kyle-Xmd`
-const app = express()
-app.use(express.urlencoded({ extended: true }))
-app.get('/', (req, res) => res.send(`<h2>⚡ KYLE XMD PAIRING</h2><form method="POST" action="/pair"><input name="number" placeholder="2557xxxxxxxx" required><button>Get Pairing Code</button></form>`))
-app.post('/pair', async (req, res) => {
-  try {
-    const number = req.body.number.replace(/\D/g, '')
-    const folder = './pair-' + number
-    fs.rmSync(folder, { recursive: true, force: true })
-    const { state, saveCreds } = await useMultiFileAuthState(folder)
-    const pairSock = makeWASocket({ auth: state, logger: pino({ level: 'silent' }) })
-    pairSock.ev.on('creds.update', saveCreds)
-    setTimeout(async () => {
-      try {
-        const code = await pairSock.requestPairingCode(number)
-        res.send(`<h2>Pairing Code: ${code}</h2><p>WhatsApp > Linked Devices > Link with phone number</p><p>SESSION ID itatumwa WhatsApp yako</p>`)
-      } catch { if (!res.headersSent) res.send('Imeshindikana, jaribu tena') }
-    }, 3000)
-    pairSock.ev.on('connection.update', async ({ connection }) => {
-      if (connection !== 'open') return
-      await new Promise(r => setTimeout(r, 3000))
-      try {
-        const files = {}
-        for (const f of fs.readdirSync(folder)) files[f] = fs.readFileSync(folder + '/' + f, 'utf8')
-        const id = 'KYLE-XMD~' + Buffer.from(JSON.stringify(files)).toString('base64')
-        await pairSock.sendMessage(number + '@s.whatsapp.net', { text: `⚡ *KYLE XMD SESSION ID*\n\n${id}\n\n📂 ${REPO}\n📢 ${CHANNEL}` })
-      } catch (e) { console.log(e) }
-      setTimeout(() => { pairSock.end(); fs.rmSync(folder, { recursive: true, force: true }) }, 5000)
-    })
-  } catch { if (!res.headersSent) res.send('Imeshindikana, jaribu tena') }
-})
-app.listen(process.env.PORT || 3000, () => console.log('✅ Pairing website inawaka'))
+
 async function run() {
   try {
     if (process.env.SESSION_ID && !fs.existsSync('./session/creds.json')) {
