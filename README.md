@@ -36,7 +36,7 @@ Dont forget to fork 🍴 & star 🌟 repo😇
 
 <p align="center">
   <a href="https://github.com/Kyle-Tech2027">
-    <img src="https://readme-typing-svg.demolab.com?color=blue&center=true&vCenter=true&multiline=false&lines=KYLE-XMD+MultiDevice;Developed+by+Kyle-Tech2027;Give+star+and+fork+this+Repo+bro+🌟" alt="Kyle-Tech2027 readme">
+    <img src="https://readme-typing-svg.demolab.com?color=blue&center=true&vCenter=true&multiline=false&lines=KYLE-XMD+MultiDevice;Developed+by+Kyle-Tech2027;Give+star+and+fork+this+Repo+bro" alt="Kyle-Tech2027 readme">
   </a>
 </p>
 
