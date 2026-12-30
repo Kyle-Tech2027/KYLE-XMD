@@ -1,44 +1,189 @@
-<h1 align="center">💫 KYLE XMD 💫</h1>
+<p align="center">
+  <h1 align="center">💫 Kʏʟᴇ xᴍᴅ 💫</h1>
+</p>
+
+<div align="center"> 
+  <a href="https://git.io/typing-svg"> 
+    <img src="https://readme-typing-svg.demolab.com?font=Ribeye&size=50&pause=1000&color=33ff00&center=true&width=910&height=100&lines=KYLE-XMD;Multi+Device+Whatsapp+Bot;Coded+By+Kyle-Tech2027" alt="Typing SVG" />
+  </a> 
+</div>
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=EB+Garamond&weight=800&size=28&duration=3000&pause=1000&color=00FF00&center=true&vCenter=true&width=600&lines=Multi+Device+WhatsApp+Bot;Developed+By+Kyle-Tech2027;From+Dodoma%2C+Tanzania" alt="Typing SVG" />
+  <a href="https://github.com/Kyle-Tech2027/followers">
+    <img title="Followers" src="https://img.shields.io/github/followers/Kyle-Tech2027?color=blue&style=flat-square">
+  </a>
+  <a href="https://github.com/Kyle-Tech2027/KYLE-XMD/stargazers/">
+    <img title="Stars" src="https://img.shields.io/github/stars/Kyle-Tech2027/KYLE-XMD?color=blue&style=flat-square">
+  </a>
+  <a href="https://github.com/Kyle-Tech2027/KYLE-XMD/network/members">
+    <img title="Forks" src="https://img.shields.io/github/forks/Kyle-Tech2027/KYLE-XMD?color=blue&style=flat-square">
+  </a>
+  <a href="https://github.com/Kyle-Tech2027/KYLE-XMD/">
+    <img title="Size" src="https://img.shields.io/github/repo-size/Kyle-Tech2027/KYLE-XMD?style=flat-square&color=green">
+  </a>
+  <a href="https://github.com/Kyle-Tech2027/KYLE-XMD/graphs/commit-activity">
+    <img height="20" src="https://img.shields.io/badge/Maintained%3F-yes-green.svg">
+  </a>&nbsp;&nbsp;
 </p>
 
 <p align="center">
-  <a href="https://github.com/Kyle-Tech2027?tab=followers"><img src="https://img.shields.io/github/followers/Kyle-Tech2027?label=followers&style=flat-square&color=blue" alt="followers"></a>
-  <a href="https://github.com/Kyle-Tech2027/KYLE-XMD/stargazers"><img src="https://img.shields.io/github/stars/Kyle-Tech2027/KYLE-XMD?label=stars&style=flat-square&color=blue" alt="stars"></a>
-  <a href="https://github.com/Kyle-Tech2027/KYLE-XMD/network/members"><img src="https://img.shields.io/github/forks/Kyle-Tech2027/KYLE-XMD?label=forks&style=flat-square&color=blue" alt="forks"></a>
-  <br>
-  <img src="https://img.shields.io/github/repo-size/Kyle-Tech2027/KYLE-XMD?label=repo%20size&style=flat-square&color=green" alt="repo size">
-  <img src="https://img.shields.io/badge/Maintained%3F-yes-green?style=flat-square" alt="maintained">
-  <img src="https://img.shields.io/badge/Version-1.0.0-blue?style=flat-square" alt="version">
+  <strong>Current Bot Version ➜ 1.0.0</strong>
 </p>
 
-<h3 align="center">Current Bot Version ➜ 1.0.0</h3>
-
-<p align="center"><code>Dont forget to fork 🍴 & star 🌟 repo</code></p>
+<pre>
+Dont forget to fork 🍴 & star 🌟 repo😇
+</pre>
 
 <p align="center">
-  <img src="./kyle-xmd.gif" width="700" alt="KYLE XMD">
+  <a href="https://github.com/Kyle-Tech2027">
+    <img src="https://readme-typing-svg.demolab.com?color=blue&center=true&vCenter=true&multiline=false&lines=KYLE-XMD+MultiDevice;Developed+by+Kyle-Tech2027;Give+star+and+fork+this+Repo+bro+🌟" alt="Kyle-Tech2027 readme">
+  </a>
 </p>
 
 ---
 
-## 🚀 KYLE XMD
-**KYLE XMD** is a fast Multi Device WhatsApp Bot developed by **Kyle-Tech2027** from Dodoma, Tanzania 🇹🇿
+<p align="center">
+  <img src="https://files.catbox.moe/g0yxjs.gif" alt="KYLE XMD" width="800" style="border-radius: 10px;">
+</p>
 
-## ✨ Features
-- ✅ Multi Device Support
-- ✅ Pairing Code Login
-- ✅ Fast & Stable
-- ✅ Group Management
-- ✅ Media Downloader
-- ✅ Auto Reply
-- ✅ Fun Commands
+<p align="center">
+  <img src="https://i.imgur.com/LyHic3i.gif"/>
+</p>
 
-## 📌 Installation
-```bash
-git clone https://github.com/Kyle-Tech2027/KYLE-XMD
-cd KYLE-XMD
-npm install
-npm start
+---
+
+<p align="center">
+  <a href="https://github.com/Kyle-Tech2027">
+    <img title="Developer" src="https://img.shields.io/badge/Author-Kyle--Tech2027-397604.svg?style=for-the-badge&logo=github">
+  </a>
+</p>
+
+<p align="center">
+  <img src="https://profile-counter.glitch.me/KYLE-XMD/count.svg" alt="Kyle-Tech2027 :: Visitor's Count"/>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Kyle-Tech2027/KYLE-XMD">
+    <img title="PUBLIC-BOT" src="https://img.shields.io/static/v1?label=Language&message=English&style=flat-square&color=darkpink">
+  </a>
+  <img src="https://komarev.com/ghpvc/?username=KYLE-XMD&label=VIEWS&style=flat-square&color=blue">
+</p>
+
+<p align="center">
+  <a href="https://github.com/Kyle-Tech2027/KYLE-XMD">
+    <img title="Release" src="https://img.shields.io/badge/Release-beta%20v1.0-darkcyan.svg?style=for-the-badge&logo=appveyor">
+  </a>
+</p>
+
+---
+
+<h3>1. Fork This Repository</h3>
+<p>
+  Start by forking this repository to your own GitHub account. Click the button below to fork:
+  <a href="https://github.com/Kyle-Tech2027/KYLE-XMD/fork">
+    <img title="KYLE-XMD" src="https://img.shields.io/badge/FORK-KYLE--XMD?color=blue&style=for-the-badge&logo=stackshare">
+  </a>
+</p>
+
+---
+
+<h3>2. Get Session ID</h3>
+<p>You will need a session ID to run the KYLE-XMD. Click the button below to obtain your session ID. If there is any issue loading the site, try using a VPN:</p>
+
+<p><strong>1️⃣ Pair Code (Session ID)</strong></p>
+<a href='#' target="_blank">
+  <img alt='Pairing Code' src='https://img.shields.io/badge/Get%20Pairing%20Code-orange?style=for-the-badge&logo=opencv&logoColor=black'/>
+</a>
+
+<p><strong>2️⃣ Pair Code (Session ID)</strong></p>
+<a href='#' target="_blank">
+  <img alt='Pairing Code' src='https://img.shields.io/badge/Get%20Pairing%20Code-darkpink?style=for-the-badge&logo=opencv&logoColor=black'/>
+</a>
+
+<p><strong>3️⃣ QR Code (Session ID)</strong></p>
+<a href='#' target="_blank">
+  <img alt='QR Code' src='https://img.shields.io/badge/Get%20QR%20Code-cyan?style=for-the-badge&logo=opencv&logoColor=black'/>
+</a>
+
+---
+
+<h2 align="center">KYLE Deployment Options</h2>
+
+---
+
+<div align="center">
+  <table>
+    <tr>
+      <td align="center" width="200">
+        <h4>HEROKU</h4>
+        <a href='https://heroku.com/deploy?template=https://github.com/Kyle-Tech2027/KYLE-XMD'>
+          <img alt='Heroku' src='https://img.shields.io/badge/-Heroku-430098?style=for-the-badge&logo=heroku&logoColor=white' width="200"/>
+        </a>
+      </td>
+      <td align="center" width="200">
+        <h4>KATABUMP</h4>
+        <a href='https://dashboard.katabump.com/auth/login'>
+          <img alt='Katabump' src='https://img.shields.io/badge/-Katabump-000000?style=for-the-badge&logoColor=white' width="200"/>
+        </a>
+      </td>
+      <td align="center" width="200">
+        <h4>BOT HOSTING</h4>
+        <a href='https://bot-hosting.net'>
+          <img alt='Bot-Hosting' src='https://img.shields.io/badge/-Bot_Hosting-5865F2?style=for-the-badge&logo=discord&logoColor=white' width="200"/>
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" width="200">
+        <h4>OPTIKLINK</h4>
+        <a href='https://optiklink.com'>
+          <img alt='Optiklink' src='https://custom-icon-badges.demolab.com/badge/-Optiklink-000000?style=for-the-badge&logo=link&logoColor=white' width="200"/>
+        </a>
+      </td>
+      <td align="center" width="200">
+        <h4>RAILWAY</h4>
+        <a href='https://railway.com'>
+          <img alt='Railway' src='https://img.shields.io/badge/-Railway-FF8700?style=for-the-badge&logo=railway&logoColor=white' width="200"/>
+        </a>
+      </td>
+      <td align="center" width="200">
+        <h4>REPLIT</h4>
+        <a href='https://replit.com'>
+          <img alt='Replit' src='https://img.shields.io/badge/-Replit-667881?style=for-the-badge&logo=replit&logoColor=white' width="200"/>
+        </a>
+      </td>
+    </tr>
+    <tr>
+      <td align="center" width="200">
+        <h4>RENDER</h4>
+        <a href='https://dashboard.render.com/web/new'>
+          <img alt='Render' src='https://img.shields.io/badge/-Render-black?style=for-the-badge&logo=render&logoColor=white' width="200"/>
+        </a>
+      </td>
+      <td align="center" width="200"></td>
+      <td align="center" width="200"></td>
+    </tr>
+  </table>
+</div>
+
+---
+
+<h2 align="center"> Project Owners </h2>
+<p align="center">
+  THANK YOU FOR CHOOSING KYLE-XMD! 🇹🇿
+</p>
+
+---
+
+<h2 align="center"> ⚠️ Disclaimer ⚠️</h2>
+<p align="center">
+  Don't Copy Without Permission
+</p>
+
+<pre>Made By Kyle-Tech2027 From Dodoma, Tanzania 🇹🇿</pre>
+
+---
+
+<p align="center">
+  <img src='https://i.imgur.com/LyHic3i.gif'/>
+</p>
