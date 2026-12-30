@@ -1,12 +1,14 @@
-import makeWASocket, { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, downloadMediaMessage } from '@whiskeysockets/baileys'
+import makeWASocket, { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, downloadMediaMessage, proto, generateWAMessageFromContent, prepareWAMessageMedia } from '@whiskeysockets/baileys'
 import pino from 'pino'
 import os from 'os'
 import fs from 'fs'
 import { Sticker, StickerTypes } from 'wa-sticker-formatter'
 
 const OWNER = '255758640946'
+const MENU_IMAGE = 'https://files.cypherx.site/f/z6e5jdegj2.jpg'
 let PREFIX = '.'
 let BOTNAME = 'KYLE XMD', OWNERNAME = 'Kyle_Boy', MODE = 'public'
+const PANEL = process.env.PANEL_NAME || (process.env.RAILWAY_ENVIRONMENT ? 'Railway' : process.env.RENDER ? 'Render' : process.env.DYNO ? 'Heroku' : process.env.P_SERVER_UUID || process.env.SERVER_MEMORY ? 'KataBump' : os.hostname())
 const start = Date.now()
 const antilink = new Set(), welcome = new Set(), eco = new Map()
 const settings = {}, badwords = [], sudo = [], ignoreList = []
@@ -17,6 +19,19 @@ const findUrl = (o, exts) => {
   for (const v of Object.values(o)) { const r = findUrl(v, exts); if (r) return r }
   return null
 }
+const MENUS = {
+  aimenu: ['🤖 AI MENU', 'ai gpt'],
+  downloadmenu: ['📁 DOWNLOAD MENU', 'facebook fb ig instagram play song sticker tiktok tiktokaudio toimage tt twitter video x ytmp3 ytmp4'],
+  groupmenu: ['👥 GROUP MENU', 'add antilink demote groupinfo hidetag kick link mute promote revoke setdesc setname tagall unmute welcome'],
+  searchmenu: ['🔍 SEARCH MENU', 'bible define geoip github npm quran translate weather wiki'],
+  funmenu: ['😺 FUN MENU', '8ball advice cat compliment dare dog fact fox hack insult jokes panda pickupline quotes rate roast ship simp stupidcheck truth truthordare wyr'],
+  gamesmenu: ['🎮 GAMES MENU', 'coin dice riddle rps'],
+  economymenu: ['💰 ECONOMY MENU', 'bal beg daily dep gamble lb rich rob slots with work'],
+  toolsmenu: ['🛠️ TOOLS MENU', 'base64 bmi calculate currency date dbinary delete ebinary fliptext genpass myip pp qrcode remind runtime shorten time tinyurl trackip vv whoami'],
+  settingsmenu: ['⚙️ SETTINGS MENU', 'addbadword addcountrycode addignorelist addmenuimage addmenuvideo addsudo allvar alwaysonline antiaudio antiban antibug anticall antichannelpost anticontact antidelete antideletestatus antidocument antiedit antiforward antigif antigroupcall antiimage antilocation antimessage antipoll antireaction antistatusmention antisticker antivideo antiviewonce antivoice approve autobio autoblock autoreact autoreactchannel autoreactgroupstatus autoreactstatus autoread autorecord autorecordtyping autoreplystatus autosavegroupstatus autosaverepliedstatus autosavestatus autosend autotype autoviewgroupstatus autoviewstatus blocklist chr clearchat clearmenuimages clearmenuvideos consolemessages delalternatenumber delanticallmsg delcountrycode deletebadword delgfilter delgoodbye delignorelist delpfilter delsudo delvar delwelcome disable enable forward getid getsettings getvar gfilter groupaddprivacy groupguard lastseen listcountrycode listdisabled listgfilter listpfilter listwarn mention menustyle mode mute mutelist mypp mystatus onlineprivacy pfilter readprivacy reject removepp resetaza resetsetting resetwarn set setalive setanticallmsg setbio setbotname setchannelreactemoji setcontextlink setfont setgoodbye setmenuimage setmenuvideo setname setownername setownernumber setprefix setsecondnumber setstatusemoji setstatusreplymessage setstickerauthor setstickerpackname settimezone setvar setwarn setwatermark showanticallmsg systemstatus testanticallmsg unblock unmute warmup'],
+  ownermenu: ['👑 OWNER MENU', 'alive block botstatus getsession owner ping unblock uptime']
+}
+const menuText = ([title, cmds]) => `┏▣ ◈ *${title}* ◈\n` + cmds.split(' ').map(c => '│➽ ' + c).join('\n') + '\n┗▣'
 
 async function run() {
   if (process.env.SESSION_ID && !fs.existsSync('./session/creds.json')) {
@@ -57,7 +72,9 @@ async function run() {
     const sender = m.key.participant || from
     const senderNum = sender.split('@')[0].split(':')[0]
     const isOwner = senderNum === OWNER || m.key.fromMe
-    const text = m.message.conversation || m.message.extendedTextMessage?.text || m.message.imageMessage?.caption || m.message.videoMessage?.caption || ''
+    let text = m.message.conversation || m.message.extendedTextMessage?.text || m.message.imageMessage?.caption || m.message.videoMessage?.caption || ''
+    const btn = m.message?.interactiveResponseMessage?.nativeFlowResponseMessage
+    if (btn?.paramsJson) { try { text = JSON.parse(btn.paramsJson).id || text } catch {} }
     const reply = t => sock.sendMessage(from, { text: String(t) }, { quoted: m })
 
     if (m.key.fromMe && !text.startsWith(PREFIX)) return
@@ -100,289 +117,36 @@ async function run() {
         settings[cmd] = q === 'on' ? true : q === 'off' ? false : !settings[cmd]
         return reply(`${cmd}: ${settings[cmd] ? 'ON ✅' : 'OFF ❌'}`)
       }
+      if (MENUS[cmd]) return reply(menuText(MENUS[cmd]))
       switch (cmd) {
-        case 'menu': case 'help': {
+        case 'menu': {
+          const rows = [['🗂️ ALLMENU','.allmenu'],['🤖 AI','.aimenu'],['📁 DOWNLOAD','.downloadmenu'],['👥 GROUP','.groupmenu'],['🔍 SEARCH','.searchmenu'],['😺 FUN','.funmenu'],['🎮 GAMES','.gamesmenu'],['💰 ECONOMY','.economymenu'],['🛠️ TOOLS','.toolsmenu'],['⚙️ SETTINGS','.settingsmenu'],['👑 OWNER','.ownermenu']].map(([title,id]) => ({ title, id }))
+          const media = await prepareWAMessageMedia({ image: { url: MENU_IMAGE } }, { upload: sock.waUploadToServer }).catch(() => null)
+          const content = generateWAMessageFromContent(from, {
+            viewOnceMessage: { message: { interactiveMessage: proto.Message.InteractiveMessage.create({
+              body: proto.Message.InteractiveMessage.Body.create({ text: `*${BOTNAME}*\nOwner: ${OWNERNAME}\nPanel: ${PANEL}\nMode: ${MODE}\nChagua menu 👇` }),
+              footer: proto.Message.InteractiveMessage.Footer.create({ text: '© Kyle Boy Tech' }),
+              header: proto.Message.InteractiveMessage.Header.create({
+                title: BOTNAME + ' v3.3.1',
+                hasMediaAttachment: !!media,
+                ...(media ? { imageMessage: media.imageMessage } : {})
+              }),
+              nativeFlowMessage: proto.Message.InteractiveMessage.NativeFlowMessage.create({
+                buttons: [{ name: 'single_select', buttonParamsJson: JSON.stringify({ title: '☰ MENU', sections: [{ title: BOTNAME, rows }] }) }]
+              })
+            }) } }
+          }, { quoted: m })
+          await sock.relayMessage(from, content.message, { messageId: content.key.id })
+          return
+        }
+        case 'allmenu': case 'help': {
           const used = process.memoryUsage().rss / 1024 / 1024
           const total = os.totalmem() / 1024 / 1024 / 1024
           const pct = Math.min(100, Math.round(used / 1024 / total * 100))
           const bar = '█'.repeat(Math.round(pct / 10)) + '░'.repeat(10 - Math.round(pct / 10))
           const speed = Math.max(0, Date.now() - m.messageTimestamp * 1000)
           const more = '\u200e'.repeat(400)
-          return reply(`┏▣ ◈ *KYLE XMD* ◈
-┃ *ᴏᴡɴᴇʀ* : ✮⃝⃝ ⃝𝐊𝐘𝐋𝐄_𝐁𝐎𝐘✮⃝⃝ ⃝
-┃ *ᴘʀᴇғɪx* : [ ${PREFIX} ]
-┃ *ʜᴏsᴛ* : KataBump
-┃ *ᴘʟᴜɢɪɴs* : 230
-┃ *ᴍᴏᴅᴇ* : ${MODE}
-┃ *ᴠᴇʀsɪᴏɴ* : 3.3.1
-┃ *sᴘᴇᴇᴅ* : ${speed}ms
-┃ *ᴜsᴀɢᴇ* : ${used.toFixed(0)} MB of ${total.toFixed(0)} GB
-┃ *ʀᴀᴍ:* [${bar}] ${pct}%
-┗▣
-${more}
-┏▣ ◈ *AI MENU* ◈
-│➽ ai
-│➽ gpt
-┗▣
-
-┏▣ ◈ *DOWNLOAD MENU* ◈
-│➽ facebook
-│➽ fb
-│➽ ig
-│➽ instagram
-│➽ play
-│➽ song
-│➽ sticker
-│➽ tiktok
-│➽ tiktokaudio
-│➽ toimage
-│➽ tt
-│➽ twitter
-│➽ video
-│➽ x
-│➽ ytmp3
-│➽ ytmp4
-┗▣
-
-┏▣ ◈ *GROUP MENU* ◈
-│➽ add
-│➽ antilink
-│➽ demote
-│➽ groupinfo
-│➽ hidetag
-│➽ kick
-│➽ link
-│➽ mute
-│➽ promote
-│➽ revoke
-│➽ setdesc
-│➽ setname
-│➽ tagall
-│➽ unmute
-│➽ welcome
-┗▣
-
-┏▣ ◈ *SEARCH MENU* ◈
-│➽ bible
-│➽ define
-│➽ geoip
-│➽ github
-│➽ npm
-│➽ quran
-│➽ translate
-│➽ weather
-│➽ wiki
-┗▣
-
-┏▣ ◈ *FUN MENU* ◈
-│➽ 8ball
-│➽ advice
-│➽ cat
-│➽ compliment
-│➽ dare
-│➽ dog
-│➽ fact
-│➽ fox
-│➽ hack
-│➽ insult
-│➽ jokes
-│➽ panda
-│➽ pickupline
-│➽ quotes
-│➽ rate
-│➽ roast
-│➽ ship
-│➽ simp
-│➽ stupidcheck
-│➽ truth
-│➽ truthordare
-│➽ wyr
-┗▣
-
-┏▣ ◈ *GAMES MENU* ◈
-│➽ coin
-│➽ dice
-│➽ riddle
-│➽ rps
-┗▣
-
-┏▣ ◈ *ECONOMY MENU* ◈
-│➽ bal
-│➽ beg
-│➽ daily
-│➽ dep
-│➽ gamble
-│➽ lb
-│➽ rich
-│➽ rob
-│➽ slots
-│➽ with
-│➽ work
-┗▣
-
-┏▣ ◈ *TOOLS MENU* ◈
-│➽ base64
-│➽ bmi
-│➽ calculate
-│➽ currency
-│➽ date
-│➽ dbinary
-│➽ delete
-│➽ ebinary
-│➽ fliptext
-│➽ genpass
-│➽ myip
-│➽ pp
-│➽ qrcode
-│➽ remind
-│➽ runtime
-│➽ shorten
-│➽ time
-│➽ tinyurl
-│➽ trackip
-│➽ vv
-│➽ whoami
-┗▣
-
-┏▣ ◈ *SETTINGS MENU* ◈
-│➽ addbadword
-│➽ addcountrycode
-│➽ addignorelist
-│➽ addmenuimage
-│➽ addmenuvideo
-│➽ addsudo
-│➽ allvar
-│➽ alwaysonline
-│➽ antiaudio
-│➽ antiban
-│➽ antibug
-│➽ anticall
-│➽ antichannelpost
-│➽ anticontact
-│➽ antidelete
-│➽ antideletestatus
-│➽ antidocument
-│➽ antiedit
-│➽ antiforward
-│➽ antigif
-│➽ antigroupcall
-│➽ antiimage
-│➽ antilocation
-│➽ antimessage
-│➽ antipoll
-│➽ antireaction
-│➽ antistatusmention
-│➽ antisticker
-│➽ antivideo
-│➽ antiviewonce
-│➽ antivoice
-│➽ approve
-│➽ autobio
-│➽ autoblock
-│➽ autoreact
-│➽ autoreactchannel
-│➽ autoreactgroupstatus
-│➽ autoreactstatus
-│➽ autoread
-│➽ autorecord
-│➽ autorecordtyping
-│➽ autoreplystatus
-│➽ autosavegroupstatus
-│➽ autosaverepliedstatus
-│➽ autosavestatus
-│➽ autosend
-│➽ autotype
-│➽ autoviewgroupstatus
-│➽ autoviewstatus
-│➽ blocklist
-│➽ chr
-│➽ clearchat
-│➽ clearmenuimages
-│➽ clearmenuvideos
-│➽ consolemessages
-│➽ delalternatenumber
-│➽ delanticallmsg
-│➽ delcountrycode
-│➽ deletebadword
-│➽ delgfilter
-│➽ delgoodbye
-│➽ delignorelist
-│➽ delpfilter
-│➽ delsudo
-│➽ delvar
-│➽ delwelcome
-│➽ disable
-│➽ enable
-│➽ forward
-│➽ getid
-│➽ getsettings
-│➽ getvar
-│➽ gfilter
-│➽ groupaddprivacy
-│➽ groupguard
-│➽ lastseen
-│➽ listcountrycode
-│➽ listdisabled
-│➽ listgfilter
-│➽ listpfilter
-│➽ listwarn
-│➽ mention
-│➽ menustyle
-│➽ mode
-│➽ mute
-│➽ mutelist
-│➽ mypp
-│➽ mystatus
-│➽ onlineprivacy
-│➽ pfilter
-│➽ readprivacy
-│➽ reject
-│➽ removepp
-│➽ resetaza
-│➽ resetsetting
-│➽ resetwarn
-│➽ set
-│➽ setalive
-│➽ setanticallmsg
-│➽ setbio
-│➽ setbotname
-│➽ setchannelreactemoji
-│➽ setcontextlink
-│➽ setfont
-│➽ setgoodbye
-│➽ setmenuimage
-│➽ setmenuvideo
-│➽ setname
-│➽ setownername
-│➽ setownernumber
-│➽ setprefix
-│➽ setsecondnumber
-│➽ setstatusemoji
-│➽ setstatusreplymessage
-│➽ setstickerauthor
-│➽ setstickerpackname
-│➽ settimezone
-│➽ setvar
-│➽ setwarn
-│➽ setwatermark
-│➽ showanticallmsg
-│➽ systemstatus
-│➽ testanticallmsg
-│➽ unblock
-│➽ unmute
-│➽ warmup
-┗▣
-
-┏▣ ◈ *OWNER MENU* ◈
-│➽ alive
-│➽ block
-│➽ botstatus
-│➽ getsession
-│➽ owner
-│➽ ping
-│➽ unblock
-│➽ uptime
-┗▣`)
+          return reply(`┏▣ ◈ *${BOTNAME}* ◈\n┃ *ᴏᴡɴᴇʀ* : ✮⃝⃝ ⃝𝐊𝐘𝐋𝐄_𝐁𝐎𝐘✮⃝⃝ ⃝\n┃ *ᴘʀᴇғɪx* : [ ${PREFIX} ]\n┃ *ᴘᴀɴᴇʟ* : ${PANEL}\n┃ *ᴘʟᴜɢɪɴs* : 230\n┃ *ᴍᴏᴅᴇ* : ${MODE}\n┃ *ᴠᴇʀsɪᴏɴ* : 3.3.1\n┃ *sᴘᴇᴇᴅ* : ${speed}ms\n┃ *ᴜsᴀɢᴇ* : ${used.toFixed(0)} MB of ${total.toFixed(0)} GB\n┃ *ʀᴀᴍ:* [${bar}] ${pct}%\n┗▣\n${more}\n` + Object.values(MENUS).map(menuText).join('\n\n'))
         }
         case 'getsession': case 'sessionid': {
           if (!isOwner) return reply('Owner tu 👑')
@@ -414,7 +178,7 @@ ${more}
         case 'readprivacy': if (!isOwner) return; await sock.updateReadReceiptsPrivacy(q || 'all'); return reply('Read ' + (q || 'all'))
         case 'clearchat': return reply('Futa chat mwenyewe')
         case 'forward': if (!quoted?.quotedMessage) return reply('Reply, .forward'); return sock.sendMessage(OWNER + '@s.whatsapp.net', { forward: { key: m.key, message: quoted.quotedMessage } })
-        case 'systemstatus': return reply(`${BOTNAME}\nMode: ${MODE}\nPrefix: ${PREFIX}`)
+        case 'systemstatus': return reply(`${BOTNAME}\nPanel: ${PANEL}\nMode: ${MODE}\nPrefix: ${PREFIX}`)
         case 'menustyle': case 'setfont': case 'settimezone': case 'setwatermark': case 'setstickerauthor': case 'setstickerpackname': case 'setalive': case 'setstatusemoji': case 'setsecondnumber': case 'setownernumber': case 'setcontextlink': case 'setchannelreactemoji': case 'setstatusreplymessage': case 'setanticallmsg': case 'setvar': case 'setwarn': case 'set': case 'setgoodbye':
           if (!isOwner) return reply('Owner tu'); settings[cmd] = q; return reply(cmd + ' = ' + q)
         case 'getvar': return reply(settings['set' + q] || settings[q] || 'haijawekwa')
@@ -423,7 +187,7 @@ ${more}
         case 'addmenuimage': case 'addmenuvideo': case 'setmenuimage': case 'setmenuvideo': case 'clearmenuimages': case 'clearmenuvideos': return reply('Menu image inakuja 🖼️')
         case 'gfilter': case 'pfilter': case 'listgfilter': case 'listpfilter': case 'listwarn': case 'resetwarn': case 'listcountrycode': case 'addcountrycode': case 'listdisabled': case 'disable': case 'enable': return reply(cmd + ': ' + (q || 'ON ✅'))
         case 'ping': return reply(`🏓 ${Math.max(0, Date.now() - m.messageTimestamp * 1000)}ms`)
-        case 'alive': return reply('Niko hai 🔥 KYLE XMD')
+        case 'alive': return reply('Niko hai 🔥 ' + BOTNAME)
         case 'owner': return reply('wa.me/' + OWNER)
         case 'whoami': return reply('+' + senderNum)
         case 'time': return reply(new Date().toLocaleString('en-GB', { timeZone: 'Africa/Dar_es_Salaam' }))
@@ -436,7 +200,7 @@ ${more}
           const qm = quoted?.quotedMessage || m.message
           if (!qm?.imageMessage && !qm?.videoMessage) return reply('Reply picha, .sticker')
           const buf = await downloadMediaMessage({ key: m.key, message: qm }, 'buffer', {})
-          const sticker = new Sticker(buf, { pack: 'KYLE XMD', author: 'Kyle_Boy', type: StickerTypes.FULL, quality: 70 })
+          const sticker = new Sticker(buf, { pack: BOTNAME, author: OWNERNAME, type: StickerTypes.FULL, quality: 70 })
           return sock.sendMessage(from, await sticker.toMessage(), { quoted: m })
         }
         case 'toimage': { const qm = quoted?.quotedMessage; if (!qm?.stickerMessage) return reply('Reply sticker'); const buf = await downloadMediaMessage({ key: m.key, message: qm }, 'buffer', {}); return sock.sendMessage(from, { image: buf }) }
