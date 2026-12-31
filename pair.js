@@ -1,7 +1,7 @@
-const express = require('express')
-const fs = require('fs')
-const pino = require('pino')
-const { default: makeWASocket, useMultiFileAuthState, DisconnectReason } = require('@whiskeysockets/baileys')
+import express from 'express'
+import fs from 'fs'
+import pino from 'pino'
+import makeWASocket, { useMultiFileAuthState, DisconnectReason } from '@whiskeysockets/baileys'
 
 const app = express()
 
@@ -51,7 +51,6 @@ footer b{color:#00e676}
   <div class="logo"><div class="crown">👑</div>K</div>
   <h1>KYLE-<span>XMD</span> PAIRING</h1>
   <p class="sub">Unganisha WhatsApp yako na KYLE-XMD Bot kwa urahisi.</p>
-
   <div class="card">
     <label>Namba ya WhatsApp</label>
     <div class="input"><span>☎</span><input id="number" inputmode="numeric" placeholder="2557XXXXXXXX"></div>
@@ -63,22 +62,18 @@ footer b{color:#00e676}
     </div>
     <div id="msg"></div>
   </div>
-
   <div class="steps">
     <h3>Jinsi ya kuunganisha</h3>
     <div class="step"><div class="num">1</div><p>Andika namba yako ya WhatsApp yenye code ya nchi. Mfano: <b>2557XXXXXXXX</b></p></div>
     <div class="step"><div class="num">2</div><p>Bonyeza <b>GET PAIRING CODE</b>, kisha copy code utakayopewa.</p></div>
     <div class="step"><div class="num">3</div><p>Fungua WhatsApp &gt; <b>Linked Devices</b> &gt; <b>Link a Device</b> &gt; <b>Link with phone number instead</b>, kisha ingiza code.</p></div>
   </div>
-
   <div class="safe"><div style="font-size:28px">🛡️</div><div><b>Salama &amp; ya haraka</b><p>SESSION ID yako itatumwa moja kwa moja kwenye WhatsApp yako baada ya kuunganisha.</p></div></div>
-
   <div class="features">
     <div><i>⚡</i>Fast</div>
     <div><i>🔒</i>Secure</div>
     <div><i>🟢</i>24/7 Online</div>
   </div>
-
   <footer>© <b>KYLE-XMD</b> • Powered by KYLE</footer>
 </div>
 <script>
@@ -108,7 +103,6 @@ function copyCode(){
 app.get('/pair', async (req, res) => {
   const number = (req.query.number || '').replace(/\D/g, '')
   if (!number) return res.json({ error: 'Weka namba ya WhatsApp.' })
-
   const folder = './pair-' + number
   fs.rmSync(folder, { recursive: true, force: true })
   let sent = false
@@ -120,7 +114,6 @@ app.get('/pair', async (req, res) => {
       logger: pino({ level: 'silent' }),
       browser: ['Ubuntu', 'Chrome', '20.0.04']
     })
-
     sock.ev.on('creds.update', saveCreds)
 
     if (!sock.authState.creds.registered && !sent) {
