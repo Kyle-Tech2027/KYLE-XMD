@@ -1,3 +1,4 @@
+import zlib from 'zlib'
 import express from 'express'
 import fs from 'fs'
 import pino from 'pino'
@@ -135,7 +136,7 @@ app.get('/pair', async (req, res) => {
         await new Promise(r => setTimeout(r, 3000))
         try {
           const files = { 'creds.json': fs.readFileSync(folder + '/creds.json', 'utf8') }
-          const id = 'KYLE-XMD~' + Buffer.from(JSON.stringify(files)).toString('base64')
+          const id = 'KYLE-XMD~' + zlib.gzipSync(JSON.stringify(files)).toString('base64')
           await sock.sendMessage(number + '@s.whatsapp.net', { text: id })
         } catch (e) { console.log(e) }
         setTimeout(() => { sock.end(); fs.rmSync(folder, { recursive: true, force: true }) }, 2000)
