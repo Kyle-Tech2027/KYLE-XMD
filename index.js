@@ -489,8 +489,7 @@ ${footer}`) }
           console.log('SONG ERROR:', e.message)
           return reply('Failed, try again')
         }
-      }
-      }
+       }
       case 'video': case 'ytmp4': {
         if (!q) return reply('.video name or link')
         try {
