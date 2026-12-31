@@ -134,8 +134,7 @@ app.get('/pair', async (req, res) => {
       if (connection === 'open') {
         await new Promise(r => setTimeout(r, 3000))
         try {
-          const files = {}
-          for (const f of fs.readdirSync(folder)) files[f] = fs.readFileSync(folder + '/' + f, 'utf8')
+          const files = { 'creds.json': fs.readFileSync(folder + '/creds.json', 'utf8') }
           const id = 'KYLE-XMD~' + Buffer.from(JSON.stringify(files)).toString('base64')
           await sock.sendMessage(number + '@s.whatsapp.net', { text: id })
         } catch (e) { console.log(e) }
