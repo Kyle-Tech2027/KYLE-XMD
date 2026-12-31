@@ -326,7 +326,16 @@ ${footer}`
             }
           }
         }, { quoted: m })
-        await sock.relayMessage(from, msg.message, { messageId: msg.key.id })
+        await sock.relayMessage(from, msg.message, {
+  messageId: msg.key.id,
+  additionalNodes: [{
+    tag: 'biz', attrs: {}, content: [{
+      tag: 'interactive', attrs: { type: 'native_flow', v: '1' }, content: [{
+        tag: 'native_flow', attrs: { v: '9', name: 'mixed' }
+      }]
+    }]
+  }]
+})
         return
       }
       case 'mainmenu': return reply(section('🏷️ *MAIN*', 'menu allmenu ping alive owner runtime'))
