@@ -1,9 +1,19 @@
 import yts from 'yt-search'
-import * as ytdlModule from '@distube/ytdl-core'
-const ytdl = ytdlModule.default || ytdlModule
+import { Ytdl, Quality } from '@distube/ytdl-core'
+const yt = new Ytdl()
+const ytdl = (url, opts = {}) => yt.download(url, {
+  quality: opts.filter === 'audioonly' || opts.quality === 'highestaudio' ? Quality.HighestAudio : Quality.HighestVideo,
+  filter: opts.filter === 'audioonly' ? { hasAudio: true, hasVideo: false } : undefined
+})
+ytdl.getInfo = (url) => yt.getInfo(url)
+ytdl.getBasicInfo = (url) => yt.getInfo(url)
+ytdl.downloadFromInfo = (info, opts = {}) => yt.download(info, {
+  quality: opts.filter === 'audioonly' ? Quality.HighestAudio : Quality.HighestVideo,
+  filter: opts.filter === 'audioonly' ? { hasAudio: true, hasVideo: false } : undefined
+})
 try { process.loadEnvFile() } catch {}
 import { gunzipSync, gzipSync } from 'zlib'
-import makeWASocket, { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, downloadMediaMessage } from '@whiskeysockets/baileys'
+import makeWASocket, { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, downloadMediaMessage, generateWAMessageFromContent, prepareWAMessageMedia } from '@whiskeysockets/baileys'
 import pino from 'pino'
 import os from 'os'
 import fs from 'fs'
@@ -300,11 +310,8 @@ ${footer}`,
                 ]
               }]
             })
-          },
-          { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '↩ UPTIME', id: '.uptime' }) },
-          { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '↩ PING', id: '.ping' }) },
-          { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: 'CONNECT THIS BOT ↗', url: REPO }) }
-        ]
+          }
+          ]
       }, { quoted: m })
       case 'mainmenu': return reply(section('🏷️ *MAIN*', 'menu allmenu ping alive owner runtime'))
       case 'convertermenu': return reply(section('🪅 *CONVERTER*', 'sticker toimage base64 ebinary dbinary fliptext qrcode'))
