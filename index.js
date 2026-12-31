@@ -464,46 +464,51 @@ ${footer}`) }
         }
         return reply(ans || 'AI failed, try again')
       }
-      case 'song': case 'ytmp3': {
-        if (!q) return reply('.song song name')
+      case 'play': case 'song': case 'ytmp3': {
+        if (!q) return reply('.play song name')
         try {
           await reply('🔎 Searching...')
-          let url = q
+          let url = q, title = q
           if (!/youtube\.com|youtu\.be/.test(q)) {
             const { videos } = await yts(q)
             if (!videos[0]) return reply('Song not found')
             if (videos[0].seconds > 600) return reply('Song is too long, over 10 minutes')
-            url = videos[0].url
+            url = videos[0].url; title = videos[0].title
           }
-          const info = await ytdl.getInfo(url)
-          if (+info.videoDetails.lengthSeconds > 600) return reply('Song is too long, over 10 minutes')
-          await reply(`🎵 ${info.videoDetails.title}\nDownloading...`)
+          await reply(`🎵 ${title}\nDownloading...`)
+          const mp3 = await dl([
+            'https://api.siputzx.my.id/api/d/ytmp3?url=' + encodeURIComponent(url),
+            'https://api.davidcyriltech.my.id/download/ytmp3?url=' + encodeURIComponent(url),
+            'https://api.siputzx.my.id/api/d/ytmp4?url=' + encodeURIComponent(url)
+          ], ['.mp3', '.m4a', 'googlevideo'])
+          if (mp3) return sock.sendMessage(from, { audio: { url: mp3 }, mimetype: 'audio/mpeg', fileName: title + '.mp3' }, { quoted: m })
           const chunks = []
-          for await (const chunk of ytdl.downloadFromInfo(info, { filter: 'audioonly', quality: 'highestaudio' })) chunks.push(chunk)
-          return sock.sendMessage(from, { audio: Buffer.concat(chunks), mimetype: 'audio/mp4', fileName: info.videoDetails.title + '.m4a' }, { quoted: m })
+          for await (const chunk of ytdl(url, { filter: 'audioonly', quality: 'highestaudio' })) chunks.push(chunk)
+          return sock.sendMessage(from, { audio: Buffer.concat(chunks), mimetype: 'audio/mp4', fileName: title + '.m4a' }, { quoted: m })
         } catch (e) {
           console.log('SONG ERROR:', e.message)
           return reply('Failed, try again')
         }
       }
+      }
       case 'video': case 'ytmp4': {
         if (!q) return reply('.video name or link')
         try {
           await reply('🔎 Searching...')
-          let url = q
+          let url = q, title = q
           if (!/youtube\.com|youtu\.be/.test(q)) {
             const { videos } = await yts(q)
             if (!videos[0]) return reply('Video not found')
             if (videos[0].seconds > 600) return reply('Video is too long, over 10 minutes')
-            url = videos[0].url
+            url = videos[0].url; title = videos[0].title
           }
-          const info = await ytdl.getInfo(url)
-          if (+info.videoDetails.lengthSeconds > 600) return reply('Video is too long, over 10 minutes')
-          await reply(`🎬 ${info.videoDetails.title}\nDownloading...`)
-          const format = ytdl.chooseFormat(info.formats, { quality: 'lowest', filter: f => f.container === 'mp4' && f.hasAudio && f.hasVideo })
-          const chunks = []
-          for await (const chunk of ytdl.downloadFromInfo(info, { format })) chunks.push(chunk)
-          return sock.sendMessage(from, { video: Buffer.concat(chunks), mimetype: 'video/mp4', caption: info.videoDetails.title }, { quoted: m })
+          await reply(`🎬 ${title}\nDownloading...`)
+          const mp4 = await dl([
+            'https://api.siputzx.my.id/api/d/ytmp4?url=' + encodeURIComponent(url),
+            'https://api.davidcyriltech.my.id/download/ytmp4?url=' + encodeURIComponent(url)
+          ], ['.mp4', 'googlevideo'])
+          if (mp4) return sock.sendMessage(from, { video: { url: mp4 }, mimetype: 'video/mp4', caption: title }, { quoted: m })
+          return reply('Failed, try again')
         } catch (e) {
           console.log('VIDEO ERROR:', e.message)
           return reply('Failed, try again')
