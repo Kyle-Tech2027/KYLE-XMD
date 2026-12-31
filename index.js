@@ -1,3 +1,5 @@
+import yts from 'yt-search'
+import ytdl from '@distube/ytdl-core'
 try { process.loadEnvFile() } catch {}
 import { gunzipSync } from 'zlib'
 import makeWASocket, { downloadingMediaMessage,useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, downloadMediaMessage } from '@whiskeysockets/baileys'
@@ -132,6 +134,38 @@ async function run() {
   if (!buffer) return reply('Imeshindwa kuifungua')
   const type = vo.imageMessage ? 'image' : 'video'
   return sock.sendMessage(from, { [type]: buffer, caption: media.caption || '' }, { quoted: m })
+    } 
+     if (text.toLowerCase().startsWith('.play ')) {
+  const query = text.slice(6).trim()
+  if (!query) return reply('eg: .play Marioo pombe')
+  try {
+    await reply('🔎 Searching...')
+    const { videos } = await yts(query)
+    const video = videos[0]
+    if (!video) return reply('Sikupata wimbo huo')
+    if (video.seconds > 600) return reply('Wimbo ni mrefu sana, zaidi ya dakika 10')
+    await reply(`🎵 ${video.title}\n⏱️ ${video.timestamp}\nInapakua...`)
+    const stream = ytdl(video.url, { filter: 'audioonly', quality: 'highestaudio' })
+    const chunks = []
+    for await (const chunk of stream) chunks.push(chunk)
+    return sock.sendMessage(from, { audio: Buffer.concat(chunks), mimetype: 'audio/mp4', fileName: video.title + '.m4a' }, { quoted: m })
+  } catch (e) {
+    console.log('PLAY ERROR:', e.message)
+    return reply('failed, try again')
+  }
+}
+    if (text.toLowerCase().startsWith('.ai ')) {
+  const q = text.slice(4).trim()
+  if (!q) return reply('Mfano: .ai habari yako')
+  try {
+    const prompt = `Jibu kwa Kiswahili kifupi na kirafiki. Swali: ${q}`
+    const res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt))
+    const ans = (await res.text()).trim()
+    return reply(ans || 'Sikupata jibu, jaribu tena')
+  } catch (e) {
+    console.log('AI ERROR:', e.message)
+    return reply('AI imeshindwa, jaribu tena')
+  }
 }
     if (m.key.fromMe && !text.startsWith(PREFIX)) return
     if (MODE === 'private' && !isOwner && !sudo.includes(senderNum)) return
