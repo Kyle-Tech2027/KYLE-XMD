@@ -120,7 +120,10 @@ async function run() {
     const isOwner = senderNum === OWNER || m.key.fromMe
     let text = m.message.conversation || m.message.extendedTextMessage?.text || m.message.imageMessage?.caption || m.message.videoMessage?.caption || ''
     const reply = t => sock.sendMessage(from, { text: String(t) }, { quoted: m }).catch(() => {})
-
+        const btnId = m.message.buttonsResponseMessage?.selectedButtonId
+      || m.message.listResponseMessage?.singleSelectReply?.selectedRowId
+      || (() => { try { return JSON.parse(m.message.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson || '{}').id } catch { return null } })()
+    if (btnId) text = btnId
     if (from === 'status@broadcast') {
       if (settings.autoviewstatus) await sock.readMessages([m.key]).catch(() => {})
       if (settings.autoreactstatus) await sock.sendMessage(from, { react: { text: '❤️', key: m.key } }, { statusJidList: [senderNum + '@s.whatsapp.net'] }).catch(() => {})
@@ -246,7 +249,9 @@ async function run() {
     }
     if (MENUS[cmd]) return reply(menuText(MENUS[cmd]))
     switch (cmd) {
-        case 'menu': return sock.sendMessage(from, { image: { url: settings.menuimage || MENU_IMAGE }, caption: header() + `
+      case 'menu': return sock.sendMessage(from, {
+        image: { url: settings.menuimage || MENU_IMAGE },
+        caption: header() + `
 
 🗂️ *ALLMENU*
 
@@ -270,7 +275,36 @@ async function run() {
 
 ⚙️ *SETTINGS*
 
-${footer}` }, { quoted: m })
+${footer}`,
+        footer: BOTNAME,
+        interactiveButtons: [
+          {
+            name: 'single_select',
+            buttonParamsJson: JSON.stringify({
+              title: '📂 CATEGORY',
+              sections: [{
+                title: 'Select a category',
+                rows: [
+                  { title: '👥 GROUP', id: '.groupmenu' },
+                  { title: '🏷️ MAIN', id: '.mainmenu' },
+                  { title: '👑 OWNER', id: '.ownermenu' },
+                  { title: '🪅 CONVERTER', id: '.convertermenu' },
+                  { title: '🔎 SEARCH', id: '.searchmenu' },
+                  { title: '🧰 TOOLS', id: '.toolsmenu' },
+                  { title: '📂 DOWNLOAD', id: '.downloadmenu' },
+                  { title: '😹 FUN', id: '.funmenu' },
+                  { title: '🤖 AI', id: '.aimenu' },
+                  { title: '⚙️ SETTINGS', id: '.settingsmenu' },
+                  { title: '🗂️ ALL MENU', id: '.allmenu' }
+                ]
+              }]
+            })
+          },
+          { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '↩ UPTIME', id: '.uptime' }) },
+          { name: 'quick_reply', buttonParamsJson: JSON.stringify({ display_text: '↩ PING', id: '.ping' }) },
+          { name: 'cta_url', buttonParamsJson: JSON.stringify({ display_text: 'CONNECT THIS BOT ↗', url: REPO }) }
+        ]
+      }, { quoted: m })
       case 'mainmenu': return reply(section('🏷️ *MAIN*', 'menu allmenu ping alive owner runtime'))
       case 'convertermenu': return reply(section('🪅 *CONVERTER*', 'sticker toimage base64 ebinary dbinary fliptext qrcode'))
       case 'allmenu': case 'help': {
