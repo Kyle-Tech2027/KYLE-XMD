@@ -1,5 +1,6 @@
 import yts from 'yt-search'
-import ytdl from '@distube/ytdl-core'
+import * as ytdlModule from '@distube/ytdl-core'
+const ytdl = ytdlModule.default || ytdlModule
 try { process.loadEnvFile() } catch {}
 import { gunzipSync, gzipSync } from 'zlib'
 import makeWASocket, { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, downloadMediaMessage } from '@whiskeysockets/baileys'
