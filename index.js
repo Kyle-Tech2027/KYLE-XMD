@@ -29,7 +29,7 @@ let BOTNAME = 'KYLE XMD', MODE = 'public'
 let OWNERNAME = fs.existsSync('./config.json') ? JSON.parse(fs.readFileSync('./config.json')).ownername || 'Kyle_Boy' : 'Kyle_Boy'
 const PANEL = process.env.PANEL_NAME || (process.env.RAILWAY_ENVIRONMENT ? 'Railway' : process.env.RENDER ? 'Render' : process.env.DYNO ? 'Heroku' : process.env.P_SERVER_UUID || process.env.SERVER_MEMORY ? 'KataBump' : os.hostname())
 const start = Date.now()
-const antilink = new Map(), welcome = new Set(), eco = new Map(),chatbot = new Set()
+const antilink = new Map(), welcome = new Set(), eco = new Map(), chatbot = new Set()
 const settings = {}, badwords = [], sudo = [], ignoreList = []
 const getEco = id => { if (!eco.has(id)) eco.set(id, { bal: 0, bank: 0, last: 0 }); return eco.get(id) }
 const findUrl = (o, exts) => {
@@ -131,7 +131,7 @@ async function run() {
     const isOwner = senderNum === OWNER || m.key.fromMe
     let text = m.message.conversation || m.message.extendedTextMessage?.text || m.message.imageMessage?.caption || m.message.videoMessage?.caption || ''
     const reply = t => sock.sendMessage(from, { text: String(t) }, { quoted: m }).catch(() => {})
-        const btnId = m.message.buttonsResponseMessage?.selectedButtonId
+    const btnId = m.message.buttonsResponseMessage?.selectedButtonId
       || m.message.listResponseMessage?.singleSelectReply?.selectedRowId
       || (() => { try { return JSON.parse(m.message.interactiveResponseMessage?.nativeFlowResponseMessage?.paramsJson || '{}').id } catch { return null } })()
     if (btnId) text = btnId
@@ -183,7 +183,7 @@ async function run() {
         return reply('AI failed, try again')
       }
     }
-         if (text.toLowerCase().startsWith('.chatbot')) {
+    if (text.toLowerCase().startsWith('.chatbot')) {
       const arg = text.slice(8).trim().toLowerCase()
       if (arg === 'on') { chatbot.add(from); return reply('🤖 Chatbot ON') }
       if (arg === 'off') { chatbot.delete(from); return reply('🤖 Chatbot OFF') }
@@ -204,7 +204,7 @@ async function run() {
           }
         } catch (e) { console.log('CHATBOT ERROR:', e.message) }
       }
-    } 
+    }
     if (m.key.fromMe && !text.startsWith(PREFIX)) return
     if (MODE === 'private' && !isOwner && !sudo.includes(senderNum)) return
     if (ignoreList.includes(senderNum)) return
@@ -260,9 +260,8 @@ async function run() {
     }
     if (MENUS[cmd]) return reply(menuText(MENUS[cmd]))
     switch (cmd) {
-      case 'menu': return sock.sendMessage(from, {
-        image: { url: settings.menuimage || MENU_IMAGE },
-        caption: header() + `
+      case 'menu': {
+        const caption = header() + `
 
 🗂️ *ALLMENU*
 
@@ -286,33 +285,50 @@ async function run() {
 
 ⚙️ *SETTINGS*
 
-${footer}`,
-        footer: BOTNAME,
-        interactiveButtons: [
-          {
-            name: 'single_select',
-            buttonParamsJson: JSON.stringify({
-              title: '📂 CATEGORY',
-              sections: [{
-                title: 'Select a category',
-                rows: [
-                  { title: '👥 GROUP', id: '.groupmenu' },
-                  { title: '🏷️ MAIN', id: '.mainmenu' },
-                  { title: '👑 OWNER', id: '.ownermenu' },
-                  { title: '🪅 CONVERTER', id: '.convertermenu' },
-                  { title: '🔎 SEARCH', id: '.searchmenu' },
-                  { title: '🧰 TOOLS', id: '.toolsmenu' },
-                  { title: '📂 DOWNLOAD', id: '.downloadmenu' },
-                  { title: '😹 FUN', id: '.funmenu' },
-                  { title: '🤖 AI', id: '.aimenu' },
-                  { title: '⚙️ SETTINGS', id: '.settingsmenu' },
-                  { title: '🗂️ ALL MENU', id: '.allmenu' }
-                ]
-              }]
-            })
+${footer}`
+        const media = await prepareWAMessageMedia(
+          { image: { url: settings.menuimage || MENU_IMAGE } },
+          { upload: sock.waUploadToServer }
+        )
+        const msg = generateWAMessageFromContent(from, {
+          viewOnceMessage: {
+            message: {
+              interactiveMessage: {
+                header: { hasMediaAttachment: true, imageMessage: media.imageMessage },
+                body: { text: caption },
+                footer: { text: BOTNAME },
+                nativeFlowMessage: {
+                  buttons: [{
+                    name: 'single_select',
+                    buttonParamsJson: JSON.stringify({
+                      title: '📂 CATEGORY',
+                      sections: [{
+                        title: 'Select a category',
+                        rows: [
+                          { title: '👥 GROUP', id: '.groupmenu' },
+                          { title: '🏷️ MAIN', id: '.mainmenu' },
+                          { title: '👑 OWNER', id: '.ownermenu' },
+                          { title: '🪅 CONVERTER', id: '.convertermenu' },
+                          { title: '🔎 SEARCH', id: '.searchmenu' },
+                          { title: '🧰 TOOLS', id: '.toolsmenu' },
+                          { title: '📂 DOWNLOAD', id: '.downloadmenu' },
+                          { title: '😹 FUN', id: '.funmenu' },
+                          { title: '🤖 AI', id: '.aimenu' },
+                          { title: '⚙️ SETTINGS', id: '.settingsmenu' },
+                          { title: '🗂️ ALL MENU', id: '.allmenu' }
+                        ]
+                      }]
+                    })
+                  }]
+                },
+                contextInfo: { forwardingScore: 999, isForwarded: true }
+              }
+            }
           }
-          ]
-      }, { quoted: m })
+        }, { quoted: m })
+        await sock.relayMessage(from, msg.message, { messageId: msg.key.id })
+        return
+      }
       case 'mainmenu': return reply(section('🏷️ *MAIN*', 'menu allmenu ping alive owner runtime'))
       case 'convertermenu': return reply(section('🪅 *CONVERTER*', 'sticker toimage base64 ebinary dbinary fliptext qrcode'))
       case 'allmenu': case 'help': {
@@ -460,8 +476,8 @@ ${footer}`) }
           console.log('SONG ERROR:', e.message)
           return reply('Failed, try again')
         }
-      }     
-       case 'video': case 'ytmp4': {
+      }
+      case 'video': case 'ytmp4': {
         if (!q) return reply('.video name or link')
         try {
           await reply('🔎 Searching...')
@@ -484,7 +500,7 @@ ${footer}`) }
           return reply('Failed, try again')
         }
       }
-     case 'tiktok': case 'tt': {
+      case 'tiktok': case 'tt': {
         if (!q) return reply('.tiktok link')
         try {
           await reply('⏳ Downloading...')
