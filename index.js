@@ -333,7 +333,7 @@ ${section('🤖 *AI*', MENUS.aimenu[1])}
 
 ${section('⚙️ *SETTINGS*', MENUS.settingsmenu[1])}
 
-${footer}` }, { quoted: m })
+${footer}`) }
       case 'repo': case 'githubrepo': case 'channel': return reply(`⚡ *KYLE XMD*\n\n📂 Repo:\n${REPO}\n\n📢 Channel:\n${CHANNEL}`)
       case 'getsession': case 'sessionid': {
         if (!isOwner) return reply('Owner only 👑')
