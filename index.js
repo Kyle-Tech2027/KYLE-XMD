@@ -1,6 +1,6 @@
 try { process.loadEnvFile() } catch {}
 import { gunzipSync } from 'zlib'
-import makeWASocket, { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, downloadMediaMessage } from '@whiskeysockets/baileys'
+import makeWASocket, { downloadingMediaMessage,useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, downloadMediaMessage } from '@whiskeysockets/baileys'
 import pino from 'pino'
 import os from 'os'
 import fs from 'fs'
@@ -15,7 +15,7 @@ let BOTNAME = 'KYLE XMD', MODE = 'public'
 let OWNERNAME = fs.existsSync('./config.json') ? JSON.parse(fs.readFileSync('./config.json')).ownername || 'Kyle_Boy' : 'Kyle_Boy'
 const PANEL = process.env.PANEL_NAME || (process.env.RAILWAY_ENVIRONMENT ? 'Railway' : process.env.RENDER ? 'Render' : process.env.DYNO ? 'Heroku' : process.env.P_SERVER_UUID || process.env.SERVER_MEMORY ? 'KataBump' : os.hostname())
 const start = Date.now()
-const antilink = new Set(), welcome = new Set(), eco = new Map()
+const antilink = new Map(), welcome = new Set(), eco = new Map()
 const settings = {}, badwords = [], sudo = [], ignoreList = []
 const getEco = id => { if (!eco.has(id)) eco.set(id, { bal: 0, bank: 0, last: 0 }); return eco.get(id) }
 const findUrl = (o, exts) => {
@@ -119,9 +119,20 @@ async function run() {
 
     if (from === 'status@broadcast') {
       if (settings.autoviewstatus) await sock.readMessages([m.key]).catch(() => {})
-      if (settings.autoreactstatus) await sock.sendMessage(from, { react: { text: '❤️', key: m.key } }, { statusJidList: [sender] }).catch(() => {})
+      if (settings.autoreactstatus) await sock.sendMessage(from, { react: { text: '❤️', key: m.key } }, { statusJidList: [senderNum + '@s.whatsapp.net'] }).catch(() => {})
       return
     }
+      if (isOwner && text.trim().toLowerCase() === '.vv') {
+  const q = m.message.extendedTextMessage?.contextInfo?.quotedMessage
+  if (!q) return reply('Reply view once na .vv')
+  const vo = q.viewOnceMessageV2?.message || q.viewOnceMessage?.message || q.viewOnceMessageV2Extension?.message || q
+  const media = vo.imageMessage || vo.videoMessage
+  if (!media) return reply('Hiyo siyo view once')
+  const buffer = await downloadMediaMessage({ message: vo }, 'buffer', {}, { reuploadRequest: sock.updateMediaMessage }).catch(() => null)
+  if (!buffer) return reply('Imeshindwa kuifungua')
+  const type = vo.imageMessage ? 'image' : 'video'
+  return sock.sendMessage(from, { [type]: buffer, caption: media.caption || '' }, { quoted: m })
+}
     if (m.key.fromMe && !text.startsWith(PREFIX)) return
     if (MODE === 'private' && !isOwner && !sudo.includes(senderNum)) return
     if (ignoreList.includes(senderNum)) return
@@ -139,8 +150,9 @@ async function run() {
       await sock.sendMessage(from, { delete: m.key }).catch(() => {}); return reply('⚠️ Bad word hairuhusiwi')
     }
     if (isGroup && antilink.has(from) && /(chat\.whatsapp\.com|https?:\/\/)/i.test(text) && !isOwner) {
-      await sock.sendMessage(from, { delete: m.key }).catch(() => {})
-      return reply(`⚠️ @${senderNum} link hairuhusiwi`)
+  await sock.sendMessage(from, { delete: m.key }).catch(() => {})
+  if (antilink.get(from) === 'kick') await sock.groupParticipantsUpdate(from, [sender], 'remove').catch(() => {})
+  return reply(`⚠️ @${senderNum} link are not allowed 🔞`)
     }
     if (!text.startsWith(PREFIX)) return
     const args = text.slice(PREFIX.length).trim().split(/\s+/).filter(Boolean)
@@ -419,7 +431,7 @@ ${footer}`)
         case 'revoke': if (needAdmin()) return; await sock.groupRevokeInvite(from).catch(() => {}); return reply('🔄')
         case 'setname': if (isGroup) { if (needAdmin() || !q) return reply('.setname jina'); await sock.groupUpdateSubject(from, q).catch(() => {}); return reply('✅') } if (!isOwner || !q) return reply('.setname jina'); await sock.updateProfileName(q).catch(() => {}); return reply('✅')
         case 'setdesc': if (needAdmin() || !q) return reply('.setdesc maelezo'); await sock.groupUpdateDescription(from, q).catch(() => {}); return reply('✅')
-        case 'antilink': if (needAdmin()) return; q === 'on' ? antilink.add(from) : antilink.delete(from); return reply('Antilink ' + (antilink.has(from) ? 'ON' : 'OFF'))
+        case 'antilink': if (needAdmin()) return; if (q === 'kick') antilink.set(from, 'kick'); else if (q === 'delete' || q === 'on') antilink.set(from, 'delete'); else if (q === 'off') antilink.delete(from); else return reply('Tumia: .antilink delete | kick | off\nSasa hivi: ' + (antilink.get(from) || 'off').toUpperCase()); return reply('✅ Antilink: ' + (antilink.get(from) || 'off').toUpperCase())
         case 'welcome': if (needAdmin()) return; q === 'on' ? welcome.add(from) : welcome.delete(from); return reply('Welcome ' + (welcome.has(from) ? 'ON' : 'OFF'))
         case 'cat': return sock.sendMessage(from, { image: { url: 'https://cataas.com/cat?ts=' + Date.now() } }).catch(() => reply('Imeshindikana'))
         case 'dog': { const j = await getJson('https://dog.ceo/api/breeds/image/random'); return j?.message ? sock.sendMessage(from, { image: { url: j.message } }).catch(() => reply('Imeshindikana')) : reply('Imeshindikana') }
