@@ -271,8 +271,50 @@ ${footer}`)
           if (!isOwner) return reply('Owner tu 👑'); delete settings[cmd.replace('del','set')]; return reply('Deleted ✅')
         case 'addmenuimage': case 'addmenuvideo': case 'setmenuimage': case 'setmenuvideo': case 'clearmenuimages': case 'clearmenuvideos': return reply('Menu image inakuja 🖼️')
         case 'gfilter': case 'pfilter': case 'listgfilter': case 'listpfilter': case 'listwarn': case 'resetwarn': case 'listcountrycode': case 'addcountrycode': case 'listdisabled': case 'disable': case 'enable': return reply(cmd + ': ' + (q || 'ON ✅'))
-        case 'ping': return reply(`🏓 ${Math.max(0, Date.now() - m.messageTimestamp * 1000)}ms`)
-        case 'alive': return reply('Niko hai 🔥 ' + BOTNAME)
+        case 'ping': return reply(`🏓 ${Math.max(0, Date.now() - m.messageTimestamp * 1000)}ms` + BOTNAME)
+        case 'alive': return reply(`✅ Bot is on fire buddy.` + BOTNAME);
+        case 'kyletech': return reply(`👨‍💻 *KYLE TECH*\n\nTunatengeneza:\n🤖 WhatsApp Bot\n🌐 Website\n🎨 Logo na Poster\n📱 Social Media\n\nHuduma na bei: .huduma\nKu-order: .owner`); 
+        case 'huduma': return reply(`💰 *HUDUMA ZA KYLE TECH*\n\n🤖 WhatsApp Bot\n🌐 Website\n🎨 Logo na Poster\n📱 Social Media\n\nKu-order: .owner`);
+        case 'order': return reply(`🛒 *KU-ORDER*\n\n1. Angalia huduma: .huduma\n2. Wasiliana na owner: .owner\n3. Eleza unachotaka`);
+        case 'lucky': return reply(`🍀 Bahati yako leo: ${Math.floor(Math.random()*100)+1}%`);
+        case 'dadu': return reply(`🎲 Umepata: ${Math.floor(Math.random()*6)+1}`);
+        case 'sarafu': return reply(Math.random() < 0.5 ? '🪙 Kichwa' : '🪙 Mkia');
+        case 'tagall': case 'hidetag': case 'open': case 'close': case 'kick': case 'add': case 'promote': case 'demote': case 'link': case 'revoke': case 'setname': case 'setdesc': {
+  const jid = m.key.remoteJid;
+  if (!jid.endsWith('@g.us')) return reply('❌ Command for group only.');
+  const body = m.message?.conversation || m.message?.extendedTextMessage?.text || '';
+  const cmd = body.trim().split(/\s+/)[0].slice(1).toLowerCase();
+  const q = body.trim().split(/\s+/).slice(1).join(' ');
+  const meta = await sock.groupMetadata(jid);
+  const sender = m.key.participant || jid;
+  const botId = sock.user.id.split(':')[0] + '@s.whatsapp.net';
+  const isAdmin = meta.participants.some(p => p.id === sender && p.admin);
+  const botAdmin = meta.participants.some(p => p.id === botId && p.admin);
+  const ctx = m.message?.extendedTextMessage?.contextInfo || {};
+  const num = q.replace(/[^0-9]/g, '');
+  const target = ctx.mentionedJid?.[0] || ctx.participant || (num ? num + '@s.whatsapp.net' : null);
+  const mentions = meta.participants.map(p => p.id);
+
+  if (cmd === 'tagall') return sock.sendMessage(jid, { text: `📢 *${q || 'Wote mje hapa'}*\n\n` + mentions.map(id => '@' + id.split('@')[0]).join('\n'), mentions }, { quoted: m });
+  if (cmd === 'hidetag') return sock.sendMessage(jid, { text: q || '👋', mentions }, { quoted: m });
+  if (cmd === 'link') return reply('🔗 https://chat.whatsapp.com/' + await sock.groupInviteCode(jid));
+
+  if (!isAdmin) return reply('❌ Wewe si admin.');
+  if (!botAdmin) return reply('❌ Nifanye admin kwanza.');
+
+  if (cmd === 'close') { await sock.groupSettingUpdate(jid, 'announcement'); return reply('🔒 Group imefungwa. Admin tu wanaweza kutuma.'); }
+  if (cmd === 'open') { await sock.groupSettingUpdate(jid, 'not_announcement'); return reply('🔓 Group imefunguliwa. Wote wanaweza kutuma.'); }
+  if (cmd === 'revoke') { await sock.groupRevokeInvite(jid); return reply('✅ Link ya zamani imefutwa.'); }
+  if (cmd === 'setname') { if (!q) return reply('Mfano: .setname Kyle Tech'); await sock.groupUpdateSubject(jid, q); return reply('✅ Jina limebadilishwa.'); }
+  if (cmd === 'setdesc') { if (!q) return reply('Mfano: .setdesc Karibuni sana'); await sock.groupUpdateDescription(jid, q); return reply('✅ Maelezo yamebadilishwa.'); }
+
+  if (!target) return reply('tag member, reply text, or number.');
+  if (cmd === 'kick') { await sock.groupParticipantsUpdate(jid, [target], 'remove'); return reply('✅ kicked.'); }
+  if (cmd === 'add') { await sock.groupParticipantsUpdate(jid, [target], 'add'); return reply('✅ Added.'); }
+  if (cmd === 'promote') { await sock.groupParticipantsUpdate(jid, [target], 'promote'); return reply('✅ youre now an admin.'); }
+  if (cmd === 'demote') { await sock.groupParticipantsUpdate(jid, [target], 'demote'); return reply('✅ Admin demoted.'); }
+  break;
+}
         case 'owner': return reply(`${OWNERNAME}\nwa.me/${OWNER}`)
         case 'whoami': return reply('+' + senderNum)
         case 'time': return reply(new Date().toLocaleString('en-GB', { timeZone: 'Africa/Dar_es_Salaam' }))
@@ -280,7 +322,7 @@ ${footer}`)
         case 'runtime': case 'uptime': case 'botstatus': { const s = Math.floor((Date.now()-start)/1000); return reply(`${Math.floor(s/3600)}h ${Math.floor(s%3600/60)}m ${s%60}s`) }
         case 'calc': case 'calculate': { if (!/^[\d+\-*/().\s]+$/.test(q)) return reply('.calc 5*5'); try { return reply('= ' + Function('return ('+q+')')()) } catch { return reply('Hesabu si sahihi') } }
         case 'ai': case 'gpt': {
-          if (!q) return reply('.ai swali')
+          if (!q) return reply('.ask anything')
           await reply('🤔...')
           let ans = await getText('https://text.pollinations.ai/' + encodeURIComponent(q))
           if (!ans || ans.length < 2) {
@@ -291,7 +333,7 @@ ${footer}`)
         }
         case 'play': case 'song': case 'ytmp3': {
           if (!q) return reply('.play jina la wimbo')
-          await reply('⏳ Natafuta: ' + q)
+          await reply('⏳ searching: ' + q)
           const yt = await ytUrl(q)
           let url = yt && await dl([
             'https://api.siputzx.my.id/api/d/ytmp3?url=' + encodeURIComponent(yt),
@@ -329,7 +371,7 @@ ${footer}`)
             const buf = await downloadMediaMessage({ key: quoted?.stanzaId ? { remoteJid: from, id: quoted.stanzaId, participant: quoted.participant } : m.key, message: qm }, 'buffer', {})
             const sticker = new Sticker(buf, { pack: BOTNAME, author: OWNERNAME, type: StickerTypes.FULL, quality: 70 })
             return await sock.sendMessage(from, await sticker.toMessage(), { quoted: m })
-          } catch { return reply('Sticker imeshindikana, jaribu picha nyingine') }
+          } catch { return reply('Sticker failed, try again') }
         }
         case 'toimage': { const qm = quoted?.quotedMessage; if (!qm?.stickerMessage) return reply('Reply sticker'); try { const buf = await downloadMediaMessage({ key: { remoteJid: from, id: quoted.stanzaId, participant: quoted.participant }, message: qm }, 'buffer', {}); return await sock.sendMessage(from, { image: buf }) } catch { return reply('Imeshindikana') } }
         case 'instagram': case 'ig': {
@@ -362,7 +404,7 @@ ${footer}`)
         }
         case 'vv': { const qm = quoted?.quotedMessage, media = qm?.viewOnceMessageV2?.message || qm?.viewOnceMessage?.message || qm; if (!media?.imageMessage && !media?.videoMessage) return reply('Reply view-once'); try { const buf = await downloadMediaMessage({ key: { remoteJid: from, id: quoted.stanzaId, participant: quoted.participant }, message: media }, 'buffer', {}); return await (media.imageMessage ? sock.sendMessage(from, { image: buf }) : sock.sendMessage(from, { video: buf })) } catch { return reply('Imeshindikana') } }
         case 'delete': if (!quoted?.stanzaId) return reply('Reply, .delete'); return sock.sendMessage(from, { delete: { remoteJid: from, fromMe: quoted.participant === sock.user.id, id: quoted.stanzaId, participant: quoted.participant } }).catch(() => reply('Imeshindikana, nifanye admin'))
-        case 'pp': { const url = await sock.profilePictureUrl(target || sender, 'image').catch(() => null); return url ? sock.sendMessage(from, { image: { url } }).catch(() => reply('Imeshindikana')) : reply('Hana pp') }
+        case 'pp': { const url = await sock.profilePictureUrl(target || sender, 'image').catch(() => null); return url ? sock.sendMessage(from, { image: { url } }).catch(() => reply('failed')) : reply('Hana pp') }
         case 'block': if (!isOwner) return reply('Owner tu 👑'); await sock.updateBlockStatus(target || from, 'block').catch(() => {}); return reply('Blocked')
         case 'unblock': if (!isOwner) return reply('Owner tu 👑'); await sock.updateBlockStatus(target || from, 'unblock').catch(() => {}); return reply('Unblocked')
         case 'groupinfo': return isGroup ? reply(`${meta.subject}\nMembers: ${meta.participants.length}`) : reply('Group tu')
