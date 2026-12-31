@@ -1,3 +1,5 @@
+try { process.loadEnvFile() } catch {}
+import { gunzipSync } from 'zlib'
 import makeWASocket, { useMultiFileAuthState, DisconnectReason, fetchLatestBaileysVersion, downloadMediaMessage } from '@whiskeysockets/baileys'
 import pino from 'pino'
 import os from 'os'
@@ -66,7 +68,7 @@ const footer = `_Kyle-Xmd@2027_\n\n> ${REPO}\n${OWNERNAME} - Kyle-Xmd`
 async function run() {
   try {
     if (process.env.SESSION_ID && !fs.existsSync('./session/creds.json')) {
-      const data = JSON.parse(Buffer.from(process.env.SESSION_ID.replace('KYLE-XMD~', ''), 'base64').toString())
+      const data = JSON.parse(gunzipSync(Buffer.from(process.env.SESSION_ID.replace('KYLE-XMD~', ''), 'base64')).toString())
       fs.mkdirSync('./session', { recursive: true })
       for (const [file, content] of Object.entries(data)) fs.writeFileSync('./session/' + file, content)
       console.log('✅ SESSION ID loaded')
