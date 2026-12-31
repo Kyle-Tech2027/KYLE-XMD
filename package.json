@@ -10,6 +10,7 @@
     "express": "latest",
     "@whiskeysockets/baileys": "latest",
     "pino": "latest",
-    "wa-sticker-formatter": "latest"
+    "wa-sticker-formatter": "latest","yt-search": "latest",
+"@distube/ytdl-core": "latest"
   }
 }
