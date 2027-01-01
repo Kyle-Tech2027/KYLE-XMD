@@ -1,5 +1,13 @@
 {
   "version": 2,
-  "builds": [{ "src": "pair.js", "use": "@vercel/node" }],
-  "routes": [{ "src": "/(.*)", "dest": "pair.js" }]
+  "builds": [
+    { "src": "pair.js", "use": "@vercel/node" },
+    { "src": "kyle.jpg", "use": "@vercel/static" },
+    { "src": "tukunywe.mp3", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/kyle.jpg", "dest": "/kyle.jpg" },
+    { "src": "/tukunywe.mp3", "dest": "/tukunywe.mp3" },
+    { "src": "/(.*)", "dest": "pair.js" }
+  ]
 }
