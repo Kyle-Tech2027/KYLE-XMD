@@ -5,24 +5,43 @@ import pino from 'pino'
 import makeWASocket, { useMultiFileAuthState, DisconnectReason } from '@whiskeysockets/baileys'
 
 const app = express()
-
 app.get('/', (req, res) => {
   res.send(`<!DOCTYPE html>
-<html lang="sw">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KYLE-XMD PAIRING</title>
+<title>KYLE-XMD | WhatsApp Bot</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#000;color:#fff;min-height:100vh;display:flex;justify-content:center;padding:28px 16px;background-image:radial-gradient(circle at 50% 0%,#063d16 0%,#000 45%)}
-.wrap{width:100%;max-width:460px;text-align:center}
-.logo{width:112px;height:112px;margin:0 auto 18px;border:3px solid #00e676;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:58px;font-weight:900;color:#00e676;position:relative;box-shadow:0 0 28px #00e67666,inset 0 0 22px #00e67633}
-.crown{position:absolute;top:-24px;font-size:34px}
-h1{font-size:34px;letter-spacing:1px}
+html{scroll-behavior:smooth}
+body{background:#000;color:#fff;background-image:radial-gradient(circle at 50% 0%,#063d16 0%,#000 42%)}
+.wrap{width:100%;max-width:720px;margin:auto;padding:0 18px 34px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:18px 0;border-bottom:1px solid #00e67633}
+nav b{color:#00e676}
+nav a{color:#ddd;text-decoration:none;font-size:14px;margin-left:16px}
+.hero{text-align:center;padding:44px 0 26px}
+.pill{display:inline-block;border:1px solid #00e67666;color:#00e676;border-radius:999px;padding:7px 14px;font-size:11px;letter-spacing:2px}
+.logo{width:96px;height:96px;margin:24px auto 16px;border:3px solid #00e676;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:50px;font-weight:900;color:#00e676;position:relative;box-shadow:0 0 28px #00e67666,inset 0 0 22px #00e67633}
+.crown{position:absolute;top:-22px;font-size:30px}
+h1{font-size:44px;letter-spacing:1px}
 h1 span{color:#00e676}
-.sub{color:#ddd;margin:10px 0 24px;font-size:17px}
-.card{border:1px solid #00e67655;border-radius:18px;padding:22px 18px;background:#050505cc;box-shadow:0 0 22px #00e67622;text-align:left}
+.hero h2{font-size:21px;margin:8px 0}
+.hero p{color:#ccc;line-height:1.6;max-width:520px;margin:auto}
+.btns{display:flex;gap:12px;justify-content:center;margin-top:24px;flex-wrap:wrap}
+.btn{border:1px solid #00e676;border-radius:12px;padding:14px 22px;text-decoration:none;font-weight:900}
+.primary{background:linear-gradient(90deg,#00c853,#00e676);color:#000}
+.ghost{color:#00e676;background:#050505}
+.stats{display:flex;justify-content:space-around;text-align:center;border-top:1px solid #00e67633;border-bottom:1px solid #00e67633;padding:22px 0;margin:10px 0 34px}
+.stats b{font-size:28px;color:#00e676;display:block}
+.stats small{color:#aaa}
+section{margin:34px 0}
+section>h2{font-size:27px}
+section>.sub{color:#aaa;margin:6px 0 16px;line-height:1.5}
+.card{border:1px solid #00e67644;border-radius:16px;padding:18px;background:#050505cc;box-shadow:0 0 18px #00e67618;margin-bottom:12px}
+.card h3{margin-bottom:6px}
+.card p{color:#bbb;line-height:1.55;font-size:15px}
+.card a{color:#00e676;text-decoration:none;font-weight:700;display:inline-block;margin-top:10px}
 label{font-weight:700;font-size:15px}
 .input{display:flex;align-items:center;gap:10px;border:1px solid #00e67688;border-radius:12px;padding:0 14px;margin:10px 0 16px;background:#000}
 .input span{color:#00e676;font-size:20px}
@@ -33,60 +52,147 @@ button:disabled{opacity:.6}
 .codebox small{color:#aaa;letter-spacing:2px}
 #code{font-size:34px;font-weight:900;letter-spacing:4px;color:#00e676;margin:8px 0 14px;word-break:break-all}
 #msg{margin-top:12px;color:#ffcc00;text-align:center;font-size:14px}
-.steps{margin-top:24px;text-align:left}
-.steps h3{margin-bottom:14px}
 .step{display:flex;gap:14px;align-items:flex-start;margin:14px 0;color:#eee;line-height:1.45}
 .num{min-width:34px;height:34px;border-radius:50%;background:#00e676;color:#000;font-weight:900;display:flex;align-items:center;justify-content:center}
-.safe{margin-top:20px;border:1px solid #00e67644;border-radius:14px;padding:16px;display:flex;gap:14px;text-align:left;background:#050505}
-.safe b{color:#00e676}
-.safe p{color:#ccc;margin-top:4px;line-height:1.45}
-.features{display:flex;justify-content:space-between;margin-top:22px;color:#ddd;font-size:14px}
-.features div{text-align:center;flex:1}
-.features i{display:block;font-style:normal;font-size:24px;margin-bottom:6px}
-footer{margin-top:26px;color:#888;font-size:14px}
+.deploy{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.deploy a{border:1px solid #00e676;border-radius:10px;padding:10px 14px;margin:0;white-space:nowrap}
+pre{background:#001a08;border:1px solid #00e67644;border-radius:12px;padding:16px;overflow:auto;color:#b9ffd2;line-height:1.6;font-size:13px}
+details{border:1px solid #00e67633;border-radius:12px;padding:15px 16px;margin-bottom:10px;background:#050505}
+summary{cursor:pointer;font-weight:700}
+details p{color:#bbb;line-height:1.55;margin-top:10px}
+.cta{text-align:center;padding:28px 18px}
+.notice{border-color:#ffcc0066}
+.notice h3{color:#ffcc00}
+footer{border-top:1px solid #00e67633;padding-top:22px;color:#888;font-size:14px;line-height:1.8}
 footer b{color:#00e676}
+footer a{color:#ccc;text-decoration:none;margin-right:14px}
 </style>
 </head>
 <body>
 <div class="wrap">
+<nav><b>KYLE-XMD</b><div><a href="#pair">Pairing</a><a href="#download">Download</a><a href="#faq">FAQ</a></div></nav>
+
+<div class="hero">
+  <span class="pill">WHATSAPP BOT PLATFORM</span>
   <div class="logo"><div class="crown">👑</div>K</div>
-  <h1>KYLE-<span>XMD</span> PAIRING</h1>
-  <p class="sub">Unganisha WhatsApp yako na KYLE-XMD Bot kwa urahisi.</p>
+  <h1>KYLE-<span>XMD</span></h1>
+  <h2>The Ultimate WhatsApp Bot Experience</h2>
+  <p>A bot packed with group management, AI chatbot, stickers, media downloads and status tools. Pair in seconds, deploy anywhere.</p>
+  <div class="btns">
+    <a class="btn primary" href="#pair">Pair a device</a>
+    <a class="btn ghost" href="https://github.com/Kyle-Tech2027/KYLE-XMD" target="_blank">View source</a>
+  </div>
+</div>
+
+<div class="stats">
+  <div><b>200+</b><small>Commands</small></div>
+  <div><b>1</b><small>Pairing method</small></div>
+  <div><b>24/7</b><small>Online</small></div>
+</div>
+
+<section>
+  <h2>Quick access</h2>
+  <p class="sub">Everything you need to get started with KYLE-XMD.</p>
+  <div class="card"><h3>Use 8-digit pairing code</h3><p>Link your WhatsApp with a pairing code.</p><a href="#pair">Open pairing →</a></div>
+  <div class="card"><h3>Download</h3><p>Download KYLE-XMD from GitHub.</p><a href="#download">Download bot file →</a></div>
+  <div class="card"><h3>Other methods</h3><p>Deploy on Heroku, Railway, Render or another panel.</p><a href="#deploy">Get started →</a></div>
+</section>
+
+<section id="pair">
+  <h2>Pair a device</h2>
+  <p class="sub">Enter your number to get a pairing code.</p>
   <div class="card">
-    <label>Namba ya WhatsApp</label>
+    <label>WhatsApp number</label>
     <div class="input"><span>☎</span><input id="number" inputmode="numeric" placeholder="2557XXXXXXXX"></div>
     <button id="btn" onclick="getCode()">🔗 GET PAIRING CODE</button>
     <div class="codebox" id="codebox">
-      <small>PAIRING CODE YAKO</small>
+      <small>YOUR PAIRING CODE</small>
       <div id="code">---- ----</div>
       <button onclick="copyCode()">⧉ COPY CODE</button>
     </div>
     <div id="msg"></div>
   </div>
-  <div class="steps">
-    <h3>Jinsi ya kuunganisha</h3>
-    <div class="step"><div class="num">1</div><p>Andika namba yako ya WhatsApp yenye code ya nchi. Mfano: <b>2557XXXXXXXX</b></p></div>
-    <div class="step"><div class="num">2</div><p>Bonyeza <b>GET PAIRING CODE</b>, kisha copy code utakayopewa.</p></div>
-    <div class="step"><div class="num">3</div><p>Fungua WhatsApp &gt; <b>Linked Devices</b> &gt; <b>Link a Device</b> &gt; <b>Link with phone number instead</b>, kisha ingiza code.</p></div>
+  <div class="step"><div class="num">1</div><p>Enter your number with country code. Example: <b>2557XXXXXXXX</b></p></div>
+  <div class="step"><div class="num">2</div><p>Tap <b>GET PAIRING CODE</b>, then copy the code.</p></div>
+  <div class="step"><div class="num">3</div><p>WhatsApp &gt; <b>Linked Devices</b> &gt; <b>Link a Device</b> &gt; <b>Link with phone number instead</b>, then enter the code. Your SESSION ID will be sent to your WhatsApp.</p></div>
+</section>
+
+<section>
+  <h2>Why KYLE-XMD</h2>
+  <p class="sub">Everything a WhatsApp user needs, in one place.</p>
+  <div class="card"><h3>Group management</h3><p>Antilink, welcome, kick, promote, demote, tagall and hidetag.</p></div>
+  <div class="card"><h3>AI chatbot</h3><p>A chatbot that answers questions and chats with people in DMs and groups.</p></div>
+  <div class="card"><h3>Stickers &amp; media</h3><p>Sticker maker, YouTube, TikTok, Instagram and Facebook downloads.</p></div>
+  <div class="card"><h3>Status tools</h3><p>Auto view status, auto react and anti-delete tools.</p></div>
+  <div class="card"><h3>Easy deploy</h3><p>Pair with a code, then run it on your favourite panel.</p></div>
+</section>
+
+<section id="download">
+  <h2>Download</h2>
+  <p class="sub">Official builds and source.</p>
+  <div class="card"><h3>KYLE-XMD release</h3><p>Download the latest version of KYLE-XMD.</p><a href="https://github.com/Kyle-Tech2027/KYLE-XMD" target="_blank">Latest release →</a></div>
+  <div class="card"><h3>GitHub Repository</h3><p>Visit the bot repository on GitHub.</p><a href="https://github.com/Kyle-Tech2027/KYLE-XMD" target="_blank">GitHub repo →</a></div>
+</section>
+
+<section id="deploy">
+  <h2>One-click deploy</h2>
+  <p class="sub">Your bot, on your platform, in minutes.</p>
+  <div class="card deploy"><div><h3>Heroku</h3><p>Deploy on the Heroku platform.</p></div><a href="https://heroku.com/deploy" target="_blank">Deploy now</a></div>
+  <div class="card deploy"><div><h3>Railway</h3><p>Deploy on Railway.</p></div><a href="https://railway.app" target="_blank">Deploy now</a></div>
+  <div class="card deploy"><div><h3>Render</h3><p>Deploy on Render.</p></div><a href="https://render.com" target="_blank">Deploy now</a></div>
+  <div class="card deploy"><div><h3>KataBump</h3><p>Deploy on KataBump panel.</p></div><a href="https://katabump.com" target="_blank">Deploy now</a></div>
+</section>
+
+<section>
+  <h2>Install guide</h2>
+  <p class="sub">Pick your machine, copy the commands.</p>
+  <pre>git clone https://github.com/Kyle-Tech2027/KYLE-XMD
+cd KYLE-XMD
+npm install
+npm start</pre>
+</section>
+
+<section id="faq">
+  <h2>Frequently asked</h2>
+  <p class="sub">Questions people ask most.</p>
+  <details><summary>What is KYLE-XMD?</summary><p>It is a WhatsApp bot with group commands, AI, downloads, stickers and many other tools.</p></details>
+  <details><summary>How do I pair my WhatsApp?</summary><p>Enter your number above, get the pairing code, then enter it in Linked Devices.</p></details>
+  <details><summary>Where do I put the SESSION ID?</summary><p>Put it in an environment variable called SESSION_ID on your panel.</p></details>
+  <details><summary>Is my number stored?</summary><p>No, it is only used to generate the pairing code and send you the SESSION ID.</p></details>
+  <details><summary>What if the code expires?</summary><p>Tap GET PAIRING CODE again to get a new code.</p></details>
+</section>
+
+<section class="card cta">
+  <h2>Ready to automate WhatsApp?</h2>
+  <p style="margin:10px 0 20px">Link your device in under a minute.</p>
+  <div class="btns">
+    <a class="btn primary" href="#pair">Pair a device</a>
+    <a class="btn ghost" href="#download">Download the bot</a>
   </div>
-  <div class="safe"><div style="font-size:28px">🛡️</div><div><b>Salama &amp; ya haraka</b><p>SESSION ID yako itatumwa moja kwa moja kwenye WhatsApp yako baada ya kuunganisha.</p></div></div>
-  <div class="features">
-    <div><i>⚡</i>Fast</div>
-    <div><i>🔒</i>Secure</div>
-    <div><i>🟢</i>24/7 Online</div>
-  </div>
-  <footer>© <b>KYLE-XMD</b> • Powered by KYLE</footer>
+</section>
+
+<div class="card notice">
+  <h3>Important notice</h3>
+  <p>KYLE-XMD is for personal use and learning. Do not use it for spam or to break WhatsApp rules, your account may be banned.</p>
 </div>
+
+<footer>
+  <b>KYLE-XMD</b><br>WhatsApp bot platform<br>
+  <a href="#pair">Pairing</a><a href="https://github.com/Kyle-Tech2027/KYLE-XMD" target="_blank">GitHub</a><a href="https://whatsapp.com/channel/0029VbBpYx9GehEHeCYV3j0e" target="_blank">Channel</a><a href="#faq">Support</a>
+  <br>© KYLE-XMD • Powered by KYLE
+</footer>
+</div>
+
 <script>
 async function getCode(){
   const number=document.getElementById('number').value.replace(/\\D/g,'')
   const btn=document.getElementById('btn'), msg=document.getElementById('msg')
-  if(number.length<10){msg.textContent='Andika namba sahihi yenye code ya nchi.';return}
-  btn.disabled=true;btn.textContent='INATAFUTA CODE...';msg.textContent=''
+  if(number.length<10){msg.textContent='Enter a valid number with country code.';return}
+  btn.disabled=true;btn.textContent='GETTING CODE...';msg.textContent=''
   try{
     const r=await fetch('/pair?number='+number)
     const d=await r.json()
-    if(!d.code) throw new Error(d.error||'Imeshindikana, jaribu tena.')
+    if(!d.code) throw new Error(d.error||'Failed, please try again.')
     document.getElementById('code').textContent=d.code
     document.getElementById('codebox').style.display='block'
   }catch(e){msg.textContent=e.message}
@@ -94,7 +200,7 @@ async function getCode(){
 }
 function copyCode(){
   navigator.clipboard.writeText(document.getElementById('code').textContent.replace(/-/g,''))
-  document.getElementById('msg').textContent='Code ime-copy ✅'
+  document.getElementById('msg').textContent='Code copied ✅'
 }
 </script>
 </body>
