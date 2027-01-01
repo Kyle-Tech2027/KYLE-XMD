@@ -203,6 +203,7 @@ function copyCode(){
   navigator.clipboard.writeText(document.getElementById('code').textContent.replace(/-/g,''))
   document.getElementById('msg').textContent='Code copied ✅'
 }
+</script>
 <audio id="music" loop preload="auto" src="/tukunywe.mp3"></audio>
 <script>
 const music = document.getElementById('music');
