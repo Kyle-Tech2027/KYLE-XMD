@@ -75,7 +75,7 @@ footer a{color:#ccc;text-decoration:none;margin-right:14px}
 
 <div class="hero">
   <span class="pill">WHATSAPP BOT PLATFORM</span>
-  <div class="logo"><div class="crown">👑</div>K</div>
+  <img src="/kyle.jpg" style="width:100%;max-width:420px;border-radius:18px;border:2px solid #ff1744;box-shadow:0 0 30px #ff174466;margin:24px auto 16px;display:block">
   <h1>KYLE-<span>XMD</span></h1>
   <h2>The Ultimate WhatsApp Bot Experience</h2>
   <p>A bot packed with group management, AI chatbot, stickers, media downloads and status tools. Pair in seconds, deploy anywhere.</p>
@@ -203,10 +203,13 @@ function copyCode(){
   navigator.clipboard.writeText(document.getElementById('code').textContent.replace(/-/g,''))
   document.getElementById('msg').textContent='Code copied ✅'
 }
-</script>
-<audio id="music" loop src="/tukunywe.mp3"></audio>
-<button id="musicBtn" onclick="toggleMusic()" style="position:fixed;right:16px;bottom:16px;width:52px;height:52px;border-radius:50%;font-size:22px;z-index:99;padding:0">🔇</button>
 <script>
+const audio=new Audio('/tukunywe.mp3');
+audio.loop=true;
+audio.volume=0.8;
+audio.play().catch(()=>{});
+['click','touchstart','keydown','input'].forEach(e=>document.addEventListener(e,()=>audio.play().catch(()=>{}),{once:false}));
+</script>
 const music=document.getElementById('music'), musicBtn=document.getElementById('musicBtn')
 function toggleMusic(){
   if(music.paused){music.play();musicBtn.textContent='🔊'}
