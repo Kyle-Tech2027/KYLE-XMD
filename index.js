@@ -145,7 +145,7 @@ async function run() {
     if (!m?.message || !m.key?.remoteJid) return
     const from = m.key.remoteJid, isGroup = from.endsWith('@g.us')
     const sender = m.key.participant || from
-    const senderNum = sender.split('@')[0].split(':')[0]
+    const senderNum = numOf(m.key.participantAlt || sender)
     const isOwner = senderNum === OWNER || m.key.fromMe
     let text = m.message.conversation || m.message.extendedTextMessage?.text || m.message.imageMessage?.caption || m.message.videoMessage?.caption || ''
     const reply = t => sock.sendMessage(from, { text: String(t) }, { quoted: m }).catch(() => {})
@@ -169,38 +169,6 @@ async function run() {
       const type = vo.imageMessage ? 'image' : 'video'
       return sock.sendMessage(from, { [type]: buffer, caption: media.caption || '' }, { quoted: m })
     }
-    if (text.toLowerCase().startsWith('.play ')) {
-      const query = text.slice(6).trim()
-      if (!query) return reply('Example: .play Marioo pombe')
-      try {
-        await reply('🔎 Searching...')
-        const { videos } = await yts(query)
-        const video = videos[0]
-        if (!video) return reply('Song not found')
-        if (video.seconds > 600) return reply('Song is too long, over 10 minutes')
-        await reply(`🎵 ${video.title}\n⏱️ ${video.timestamp}\nDownloading...`)
-        const stream = ytdl(video.url, { filter: 'audioonly', quality: 'highestaudio' })
-        const chunks = []
-        for await (const chunk of stream) chunks.push(chunk)
-        return sock.sendMessage(from, { audio: Buffer.concat(chunks), mimetype: 'audio/mp4', fileName: video.title + '.m4a' }, { quoted: m })
-      } catch (e) {
-        console.log('PLAY ERROR:', e.message)
-        return reply('Failed, try again')
-      }
-    }
-    if (text.toLowerCase().startsWith('.ai ')) {
-      const q = text.slice(4).trim()
-      if (!q) return reply('Example: .ai how are you')
-      try {
-        const prompt = `Reply in short, friendly English. Question: ${q}`
-        const res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt))
-        const ans = (await res.text()).trim()
-        return reply(ans || 'No answer, try again')
-      } catch (e) {
-        console.log('AI ERROR:', e.message)
-        return reply('AI failed, try again')
-      }
-    }
     if (text.toLowerCase().startsWith('.chatbot')) {
       const arg = text.slice(8).trim().toLowerCase()
       if (arg === 'on') { chatbot.add(from); return reply('🤖 Chatbot ON') }
@@ -208,16 +176,15 @@ async function run() {
       return reply('Use: .chatbot on | off\nCurrent: ' + (chatbot.has(from) ? 'ON' : 'OFF'))
     }
     if (chatbot.has(from) && !m.key.fromMe && text && !text.startsWith(PREFIX)) {
-      const botNum = sock.user.id.split(':')[0].split('@')[0]
+      const botNum = numOf(sock.user.id)
       const mentioned = m.message.extendedTextMessage?.contextInfo?.mentionedJid || []
-      const tagged = mentioned.some(j => j.split('@')[0].split(':')[0] === botNum)
+      const tagged = mentioned.some(j => numOf(j) === botNum || numOf(j) === numOf(sock.user.lid))
       if (!isGroup || tagged) {
         try {
           const clean = text.replace(/@\d+/g, '').trim()
           if (clean) {
             const prompt = `You are ${BOTNAME}, a friendly WhatsApp bot. Reply in short, friendly English, same language as the user if they use Swahili. Message: ${clean}`
-            const res = await fetch('https://text.pollinations.ai/' + encodeURIComponent(prompt))
-            const ans = (await res.text()).trim()
+            const ans = await aiAsk(prompt)
             if (ans) return reply(ans)
           }
         } catch (e) { console.log('CHATBOT ERROR:', e.message) }
@@ -257,11 +224,6 @@ async function run() {
       botAdmin = checkAdmin(meta.participants, [sock.user.id, sock.user.lid, OWNER + '@s.whatsapp.net'])
     }
     const needAdmin = () => { if (!isGroup) { reply('Group only'); return true } if (!isAdmin) { reply('Admin only ❌'); return true } if (!botAdmin) { reply('Make me admin first'); return true } return false }
-    const ytUrl = async query => {
-      if (/youtube\.com|youtu\.be/.test(query)) return query
-      const j = await getJson('https://api.siputzx.my.id/api/s/ytsearch?query=' + encodeURIComponent(query))
-      return findUrl(j, ['youtube.com/watch', 'youtu.be'])
-    }
     const dl = async (apis, exts) => {
       for (const api of apis) {
         const url = findUrl(await getJson(api), exts)
@@ -269,8 +231,7 @@ async function run() {
       }
       return null
     }
-
-    const settingCmds = ['alwaysonline','antiaudio','antiban','antibug','anticall','antichannelpost','anticontact','antidelete','antideletestatus','antidocument','antiedit','antiforward','antigif','antigroupcall','antiimage','antilocation','antimessage','antipoll','antireaction','antistatusmention','antisticker','antivideo','antiviewonce','antivoice','approve','autobio','autoblock','autoreact','autoreactchannel','autoreactgroupstatus','autoreactstatus','autoread','autorecord','autorecordtyping','autoreplystatus','autosavegroupstatus','autosaverepliedstatus','autosavestatus','autosend','autotype','autoviewgroupstatus','autoviewstatus','chr','consolemessages','groupguard','mention','warmup','reject','mutelist','mystatus','groupaddprivacy','showanticallmsg','testanticallmsg','resetaza']
+        const settingCmds = ['alwaysonline','antiaudio','antiban','antibug','anticall','antichannelpost','anticontact','antidelete','antideletestatus','antidocument','antiedit','antiforward','antigif','antigroupcall','antiimage','antilocation','antimessage','antipoll','antireaction','antistatusmention','antisticker','antivideo','antiviewonce','antivoice','approve','autobio','autoblock','autoreact','autoreactchannel','autoreactgroupstatus','autoreactstatus','autoread','autorecord','autorecordtyping','autoreplystatus','autosavegroupstatus','autosaverepliedstatus','autosavestatus','autosend','autotype','autoviewgroupstatus','autoviewstatus','chr','consolemessages','groupguard','mention','warmup','reject','mutelist','mystatus','groupaddprivacy','showanticallmsg','testanticallmsg','resetaza']
     if (settingCmds.includes(cmd)) {
       if (!isOwner) return reply('Owner only 👑')
       settings[cmd] = q === 'on' ? true : q === 'off' ? false : !settings[cmd]
@@ -345,15 +306,15 @@ ${footer}`
           }
         }, { quoted: m })
         await sock.relayMessage(from, msg.message, {
-  messageId: msg.key.id,
-  additionalNodes: [{
-    tag: 'biz', attrs: {}, content: [{
-      tag: 'interactive', attrs: { type: 'native_flow', v: '1' }, content: [{
-        tag: 'native_flow', attrs: { v: '9', name: 'mixed' }
-      }]
-    }]
-  }]
-})
+          messageId: msg.key.id,
+          additionalNodes: [{
+            tag: 'biz', attrs: {}, content: [{
+              tag: 'interactive', attrs: { type: 'native_flow', v: '1' }, content: [{
+                tag: 'native_flow', attrs: { v: '9', name: 'mixed' }
+              }]
+            }]
+          }]
+        })
         return
       }
       case 'mainmenu': return reply(section('🏷️ *MAIN*', 'menu allmenu ping alive owner runtime'))
@@ -437,33 +398,29 @@ ${footer}`) }
       case 'tagall': case 'hidetag': case 'open': case 'close': case 'kick': case 'add': case 'promote': case 'demote': case 'link': case 'revoke': case 'setname': case 'setdesc': {
         const jid = m.key.remoteJid
         if (!jid.endsWith('@g.us')) return reply('❌ Group only command.')
-        const body = m.message?.conversation || m.message?.extendedTextMessage?.text || ''
-        const gcmd = body.trim().split(/\s+/)[0].slice(1).toLowerCase()
-        const gq = body.trim().split(/\s+/).slice(1).join(' ')
         const gmeta = await sock.groupMetadata(jid)
         const gsender = m.key.participant || jid
-        const botId = sock.user.id.split(':')[0] + '@s.whatsapp.net'
-        const gAdmin = gmeta.participants.some(p => p.id === gsender && p.admin) || isOwner
-        const gBotAdmin = gmeta.participants.some(p => p.id === botId && p.admin)
+        const gAdmin = checkAdmin(gmeta.participants, [gsender, m.key.participantAlt]) || isOwner
+        const gBotAdmin = checkAdmin(gmeta.participants, [sock.user.id, sock.user.lid, OWNER + '@s.whatsapp.net'])
         const ctx = m.message?.extendedTextMessage?.contextInfo || {}
-        const num = gq.replace(/[^0-9]/g, '')
+        const num = q.replace(/[^0-9]/g, '')
         const gtarget = ctx.mentionedJid?.[0] || ctx.participant || (num ? num + '@s.whatsapp.net' : null)
         const mentions = gmeta.participants.map(p => p.id)
-        if (gcmd === 'tagall') return sock.sendMessage(jid, { text: `📢 *${gq || 'Everyone, come here'}*\n\n` + mentions.map(id => '@' + id.split('@')[0]).join('\n'), mentions }, { quoted: m })
-        if (gcmd === 'hidetag') return sock.sendMessage(jid, { text: gq || '👋', mentions }, { quoted: m })
+        if (cmd === 'tagall') return sock.sendMessage(jid, { text: `📢 *${q || 'Everyone, come here'}*\n\n` + mentions.map(id => '@' + id.split('@')[0]).join('\n'), mentions }, { quoted: m })
+        if (cmd === 'hidetag') return sock.sendMessage(jid, { text: q || '👋', mentions }, { quoted: m })
         if (!gAdmin) return reply('❌ You are not an admin.')
         if (!gBotAdmin) return reply('❌ Make me admin first.')
-        if (gcmd === 'link') return reply('🔗 https://chat.whatsapp.com/' + await sock.groupInviteCode(jid))
-        if (gcmd === 'close') { await sock.groupSettingUpdate(jid, 'announcement'); return reply('🔒 Group closed. Only admins can send messages.') }
-        if (gcmd === 'open') { await sock.groupSettingUpdate(jid, 'not_announcement'); return reply('🔓 Group opened. Everyone can send messages.') }
-        if (gcmd === 'revoke') { await sock.groupRevokeInvite(jid); return reply('✅ Old link deleted.') }
-        if (gcmd === 'setname') { if (!gq) return reply('Example: .setname Kyle Tech'); await sock.groupUpdateSubject(jid, gq); return reply('✅ Name changed.') }
-        if (gcmd === 'setdesc') { if (!gq) return reply('Example: .setdesc Welcome everyone'); await sock.groupUpdateDescription(jid, gq); return reply('✅ Description changed.') }
+        if (cmd === 'link') return reply('🔗 https://chat.whatsapp.com/' + await sock.groupInviteCode(jid))
+        if (cmd === 'close') { await sock.groupSettingUpdate(jid, 'announcement'); return reply('🔒 Group closed. Only admins can send messages.') }
+        if (cmd === 'open') { await sock.groupSettingUpdate(jid, 'not_announcement'); return reply('🔓 Group opened. Everyone can send messages.') }
+        if (cmd === 'revoke') { await sock.groupRevokeInvite(jid); return reply('✅ Old link deleted.') }
+        if (cmd === 'setname') { if (!q) return reply('Example: .setname Kyle Tech'); await sock.groupUpdateSubject(jid, q); return reply('✅ Name changed.') }
+        if (cmd === 'setdesc') { if (!q) return reply('Example: .setdesc Welcome everyone'); await sock.groupUpdateDescription(jid, q); return reply('✅ Description changed.') }
         if (!gtarget) return reply('Tag a member, reply to their message, or give a number.')
-        if (gcmd === 'kick') { await sock.groupParticipantsUpdate(jid, [gtarget], 'remove'); return reply('✅ Kicked.') }
-        if (gcmd === 'add') { await sock.groupParticipantsUpdate(jid, [gtarget], 'add'); return reply('✅ Added.') }
-        if (gcmd === 'promote') { await sock.groupParticipantsUpdate(jid, [gtarget], 'promote'); return reply('✅ You are now an admin.') }
-        if (gcmd === 'demote') { await sock.groupParticipantsUpdate(jid, [gtarget], 'demote'); return reply('✅ Admin demoted.') }
+        if (cmd === 'kick') { await sock.groupParticipantsUpdate(jid, [gtarget], 'remove'); return reply('✅ Kicked.') }
+        if (cmd === 'add') { await sock.groupParticipantsUpdate(jid, [gtarget], 'add'); return reply('✅ Added.') }
+        if (cmd === 'promote') { await sock.groupParticipantsUpdate(jid, [gtarget], 'promote'); return reply('✅ You are now an admin.') }
+        if (cmd === 'demote') { await sock.groupParticipantsUpdate(jid, [gtarget], 'demote'); return reply('✅ Admin demoted.') }
         break
       }
       case 'owner': return reply(`${OWNERNAME}\nwa.me/${OWNER}`)
@@ -475,14 +432,10 @@ ${footer}`) }
       case 'ai': case 'gpt': {
         if (!q) return reply('.ai ask anything')
         await reply('🤔...')
-        let ans = await getText('https://text.pollinations.ai/' + encodeURIComponent(q))
-        if (!ans || ans.length < 2) {
-          const j = await getJson('https://api.siputzx.my.id/api/ai/gpt3?prompt=' + encodeURIComponent(q) + '&content=' + encodeURIComponent(q))
-          ans = j?.data || j?.result || ''
-        }
+        const ans = await aiAsk(q)
         return reply(ans || 'AI failed, try again')
       }
-      case 'play': case 'song': case 'ytmp3': {
+            case 'play': case 'song': case 'ytmp3': {
         if (!q) return reply('.play song name')
         try {
           await reply('🔎 Searching...')
@@ -507,7 +460,7 @@ ${footer}`) }
           console.log('SONG ERROR:', e.message)
           return reply('Failed, try again')
         }
-       }
+      }
       case 'video': case 'ytmp4': {
         if (!q) return reply('.video name or link')
         try {
@@ -614,7 +567,7 @@ ${footer}`) }
         ], ['.mp4'])
         return url ? sock.sendMessage(from, { video: { url } }).catch(() => reply('Failed')) : reply('Failed')
       }
-      case 'delete': if (!quoted?.stanzaId) return reply('Reply, .delete'); return sock.sendMessage(from, { delete: { remoteJid: from, fromMe: quoted.participant === sock.user.id, id: quoted.stanzaId, participant: quoted.participant } }).catch(() => reply('Failed, make me admin'))
+      case 'delete': if (!quoted?.stanzaId) return reply('Reply, .delete'); return sock.sendMessage(from, { delete: { remoteJid: from, fromMe: numOf(quoted.participant) === numOf(sock.user.id), id: quoted.stanzaId, participant: quoted.participant } }).catch(() => reply('Failed, make me admin'))
       case 'pp': { const url = await sock.profilePictureUrl(target || sender, 'image').catch(() => null); return url ? sock.sendMessage(from, { image: { url } }).catch(() => reply('Failed')) : reply('No profile picture') }
       case 'block': if (!isOwner) return reply('Owner only 👑'); await sock.updateBlockStatus(target || from, 'block').catch(() => {}); return reply('Blocked')
       case 'unblock': if (!isOwner) return reply('Owner only 👑'); await sock.updateBlockStatus(target || from, 'unblock').catch(() => {}); return reply('Unblocked')
