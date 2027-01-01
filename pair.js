@@ -5,6 +5,7 @@ import pino from 'pino'
 import makeWASocket, { useMultiFileAuthState, DisconnectReason } from '@whiskeysockets/baileys'
 
 const app = express()
+app.use(express.static(process.cwd()))
 app.get('/', (req, res) => {
   res.send(`<!DOCTYPE html>
 <html lang="en">
@@ -203,13 +204,26 @@ function copyCode(){
   document.getElementById('msg').textContent='Code copied ✅'
 }
 </script>
+<audio id="music" loop src="/tukunywe.mp3"></audio>
+<button id="musicBtn" onclick="toggleMusic()" style="position:fixed;right:16px;bottom:16px;width:52px;height:52px;border-radius:50%;font-size:22px;z-index:99;padding:0">🔇</button>
+<script>
+const music=document.getElementById('music'), musicBtn=document.getElementById('musicBtn')
+function toggleMusic(){
+  if(music.paused){music.play();musicBtn.textContent='🔊'}
+  else{music.pause();musicBtn.textContent='🔇'}
+}
+document.getElementById('number').addEventListener('input',function start(){
+  music.play().then(()=>musicBtn.textContent='🔊').catch(()=>{})
+  document.getElementById('number').removeEventListener('input',start)
+})
+</script>
 </body>
 </html>`)
 })
 
 app.get('/pair', async (req, res) => {
   const number = (req.query.number || '').replace(/\D/g, '')
-  if (!number) return res.json({ error: 'Weka namba ya WhatsApp.' })
+  if (!number) return res.json({ error: 'insert your whatsap number.' })
   const folder = './pair-' + number
   fs.rmSync(folder, { recursive: true, force: true })
   let sent = false
@@ -231,7 +245,7 @@ app.get('/pair', async (req, res) => {
           if (!res.headersSent) res.json({ code })
         } catch (e) {
           console.log(e)
-          if (!res.headersSent) res.json({ error: 'Imeshindikana, jaribu tena.' })
+          if (!res.headersSent) res.json({ error: 'failed, try again.' })
         }
       }, 3000)
     }
@@ -251,7 +265,7 @@ app.get('/pair', async (req, res) => {
     })
   }
 
-  startPair().catch(() => { if (!res.headersSent) res.json({ error: 'Imeshindikana, jaribu tena.' }) })
+  startPair().catch(() => { if (!res.headersSent) res.json({ error: 'failed, try again.' }) })
 })
 
-app.listen(process.env.SERVER_PORT || process.env.PORT || 3000, () => console.log('Pairing website inawaka'))
+app.listen(process.env.SERVER_PORT || process.env.PORT || 3000, () => console.log('Pairing website is live'))
