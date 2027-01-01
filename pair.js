@@ -203,22 +203,14 @@ function copyCode(){
   navigator.clipboard.writeText(document.getElementById('code').textContent.replace(/-/g,''))
   document.getElementById('msg').textContent='Code copied ✅'
 }
+<audio id="music" loop src="/tukunywe.mp3"></audio>
 <script>
-const audio=new Audio('/tukunywe.mp3');
-audio.loop=true;
-audio.volume=0.8;
-audio.play().catch(()=>{});
-['click','touchstart','keydown','input'].forEach(e=>document.addEventListener(e,()=>audio.play().catch(()=>{}),{once:false}));
-</script>
-const music=document.getElementById('music'), musicBtn=document.getElementById('musicBtn')
-function toggleMusic(){
-  if(music.paused){music.play();musicBtn.textContent='🔊'}
-  else{music.pause();musicBtn.textContent='🔇'}
-}
-document.getElementById('number').addEventListener('input',function start(){
-  music.play().then(()=>musicBtn.textContent='🔊').catch(()=>{})
-  document.getElementById('number').removeEventListener('input',start)
-})
+const music=document.getElementById('music');
+music.volume=0.8;
+function playMusic(){music.play().catch(()=>{})}
+['click','touchstart','keydown','input'].forEach(e=>{
+  document.addEventListener(e,playMusic,{once:true});
+});
 </script>
 </body>
 </html>`)
