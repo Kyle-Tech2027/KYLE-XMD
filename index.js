@@ -47,6 +47,24 @@ const getJson = async url => {
 const getText = async url => {
   try { return await (await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0' } })).text() } catch { return '' }
 }
+const numOf = j => String(j || '').split('@')[0].split(':')[0]
+const partIds = p => [p.id, p.lid, p.phoneNumber].filter(Boolean).map(numOf)
+const checkAdmin = (participants, jids) => {
+  const nums = jids.filter(Boolean).map(numOf)
+  return participants.some(p => p.admin && partIds(p).some(id => nums.includes(id)))
+}
+const aiAsk = async prompt => {
+  const apis = [
+    'https://api.siputzx.my.id/api/ai/gpt3?prompt=' + encodeURIComponent(prompt) + '&content=' + encodeURIComponent(prompt),
+    'https://api.siputzx.my.id/api/ai/llama33?prompt=' + encodeURIComponent(prompt)
+  ]
+  for (const api of apis) {
+    const j = await getJson(api)
+    const ans = j?.data?.response || j?.data || j?.result?.response || j?.result || ''
+    if (typeof ans === 'string' && ans.length > 1) return ans.trim()
+  }
+  return ''
+}
 const MENUS = {
   aimenu: ['🤖 AI', 'ai gpt'],
   downloadmenu: ['📂 DOWNLOAD', 'facebook fb ig instagram play song sticker tiktok tiktokaudio toimage tt twitter video x ytmp3 ytmp4'],
@@ -235,8 +253,8 @@ async function run() {
     if (isGroup) {
       meta = await sock.groupMetadata(from).catch(() => meta) || meta
       admins = meta.participants.filter(p => p.admin).map(p => p.id)
-      isAdmin = admins.includes(sender) || isOwner
-      botAdmin = admins.some(a => a.split('@')[0].split(':')[0] === OWNER)
+      isAdmin = checkAdmin(meta.participants, [sender, m.key.participantAlt]) || isOwner
+      botAdmin = checkAdmin(meta.participants, [sock.user.id, sock.user.lid, OWNER + '@s.whatsapp.net'])
     }
     const needAdmin = () => { if (!isGroup) { reply('Group only'); return true } if (!isAdmin) { reply('Admin only ❌'); return true } if (!botAdmin) { reply('Make me admin first'); return true } return false }
     const ytUrl = async query => {
