@@ -222,7 +222,7 @@ function playMusic() {
 app.get('/pair', async (req, res) => {
   const number = (req.query.number || '').replace(/\D/g, '')
   if (!number) return res.json({ error: 'insert your whatsap number.' })
-  const folder = './pair-' + number
+  const folder = '/tmp/pair-' + number
   fs.rmSync(folder, { recursive: true, force: true })
   let sent = false
 
