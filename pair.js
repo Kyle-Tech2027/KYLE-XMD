@@ -203,13 +203,15 @@ function copyCode(){
   navigator.clipboard.writeText(document.getElementById('code').textContent.replace(/-/g,''))
   document.getElementById('msg').textContent='Code copied ✅'
 }
-<audio id="music" loop src="/tukunywe.mp3"></audio>
+<audio id="music" loop preload="auto" src="/tukunywe.mp3"></audio>
 <script>
-const music=document.getElementById('music');
-music.volume=0.8;
-function playMusic(){music.play().catch(()=>{})}
-['click','touchstart','keydown','input'].forEach(e=>{
-  document.addEventListener(e,playMusic,{once:true});
+const music = document.getElementById('music');
+music.volume = 0.8;
+function playMusic() {
+  if (music.paused) music.play().catch(() => {});
+}
+['pointerdown','touchend','click','keydown','input'].forEach(e => {
+  document.addEventListener(e, playMusic);
 });
 </script>
 </body>
