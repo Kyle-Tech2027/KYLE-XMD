@@ -298,12 +298,19 @@ app.get('/pair', async (req, res) => {
   startPair().catch(() => { if (!res.headersSent) res.json({ error: 'failed, try again.' }); end() })
 })
 
-app.get('/dashboard', (req, res) => {
+app.get('/dashboard', async (req, res) => {
   if (!process.env.ADMIN_PASSWORD || req.query.key !== process.env.ADMIN_PASSWORD) {
     return res.status(401).send('Unauthorized')
   }
   const up = Math.floor(process.uptime())
-  res.send(`<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>KYLE-XMD Dashboard</title><style>body{font-family:sans-serif;background:#0b141a;color:#fff;padding:20px}.card{background:#1f2c34;padding:16px;border-radius:12px;margin:12px 0}h1{color:#25d366}</style></head><body><h1>KYLE-XMD Dashboard</h1><div class="card">Status: <b>Online</b></div><div class="card">Uptime: <b>${up} seconds</b></div><div class="card">Node: <b>${process.version}</b></div><div class="card">Memory: <b>${Math.round(process.memoryUsage().rss/1024/1024)} MB</b></div></body></html>`)
+  let users = []
+try {
+  const col = await pairedCollection()
+  if (col) users = await col.find().sort({ lastPaired: -1 }).toArray()
+} catch (e) {}
+const rows = users.map(u => `<div class="card">📱 ${u.number}<br><small>${new Date(u.lastPaired).toLocaleString()}</small></div>`).join('') || '<div class="card">No pairing</div>'
+const status = fs.existsSync('./session/creds.json') ? '🟢 Online' : '🔴 Offline'
+res.send(`<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>KYLE-XMD Dashboard</title><style>body{font-family:sans-serif;background:#0b141a;color:#fff;padding:20px}.card{background:#1f2c34;padding:16px;border-radius:12px;margin:12px 0}h1{color:#25d366}</style></head><body><h1>KYLE-XMD Dashboard</h1><div class="card">Status: <b>${status}</b></div><div class="card">Uptime: <b>${up} seconds</b></div><div class="card">Node: <b>${process.version}</b></div><div class="card">Memory: <b>${Math.round(process.memoryUsage().rss/1024/1024)} MB</b></div><div class="card">Paired: <b>${users.length}</b></div><h2>Paired List</h2>${rows}</body></html>`)
 })
 
 app.listen(process.env.SERVER_PORT || process.env.PORT || 3000, () => console.log('Pairing website is live'))
