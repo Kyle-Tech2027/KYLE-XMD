@@ -187,12 +187,7 @@ Dont forget to fork 🍴 & star 🌟 repo😇
 
 <h2 align="center"> Project Owners </h2>
 <p align="center">
-  THANK YOU FOR CHOOSING KYLE-XMD! 🇹🇿
-</p>
-
-<p align="center">
-  <img src=<p align="center">
-  <img src="https://i.imgur.com/LyHic3i.gif" width="100%"/>
+  THANK YOU FOR CHOOSING KYLE-XMD!🇹🇿
 </p>
 
 <h2 align="center"> ⚠️ Disclaimer ⚠️</h2>
@@ -200,7 +195,7 @@ Dont forget to fork 🍴 & star 🌟 repo😇
   Don't Copy Without Permission
 </p>
 
-<pre>Made By Kyle-Tech2027 From Dodoma, Tanzania 🇹🇿</pre>
+<pre>Made By Kyle-Tech From Dodoma, Tanzania 🇹🇿</pre>
 
 <p align="center">
   <img src="https://i.imgur.com/LyHic3i.gif" width="100%"/>
