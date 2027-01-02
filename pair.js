@@ -4,7 +4,27 @@ import express from 'express'
 import fs from 'fs'
 import pino from 'pino'
 import makeWASocket, { useMultiFileAuthState, DisconnectReason } from '@whiskeysockets/baileys'
+import { MongoClient } from 'mongodb'
 
+let mongoClient
+async function pairedCollection() {
+  if (!process.env.MONGODB_URI) return null
+  if (!mongoClient) {
+    mongoClient = new MongoClient(process.env.MONGODB_URI)
+    await mongoClient.connect()
+  }
+  return mongoClient.db().collection('paired_users')
+}
+async function savePairedUser(number) {
+  try {
+    const col = await pairedCollection()
+    if (col) await col.updateOne(
+      { _id: number },
+      { $set: { number, lastPaired: new Date() }, $setOnInsert: { firstPaired: new Date() } },
+      { upsert: true }
+    )
+  } catch (e) { console.log('Mongo save error:', e.message) }
+}
 const app = express()
 app.use(express.static(process.cwd()))
 app.get('/', (req, res) => {
@@ -259,6 +279,7 @@ app.get('/pair', async (req, res) => {
     sock.ev.on('connection.update', async ({ connection, lastDisconnect }) => {
       console.log('CONNECTION:', connection, lastDisconnect?.error?.output?.statusCode)
       if (connection === 'open') {
+        savePairedUser(number)
         await new Promise(r => setTimeout(r, 3000))
         try {
           const files = { 'creds.json': fs.readFileSync(folder + '/creds.json', 'utf8') }
