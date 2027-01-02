@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <strong>Current Bot Version ➜ 1.0.0</strong>
+  <strong>Current Bot Version ➜ 3.0.0</strong>
 </p>
 
 <pre>
