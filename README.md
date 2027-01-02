@@ -40,7 +40,9 @@ Dont forget to fork 🍴 & star 🌟 repo😇
   </a>
 </p>
 
----
+<p align="center">
+  <img src="https://i.imgur.com/LyHic3i.gif" width="100%"/>
+</p>
 
 <p align="center">
   <img src="https://files.catbox.moe/ph6psa.gif" alt="KYLE XMD" width="800" style="border-radius: 10px;">
@@ -50,7 +52,9 @@ Dont forget to fork 🍴 & star 🌟 repo😇
   <img src="https://i.imgur.com/LyHic3i.gif"/>
 </p>
 
----
+<p align="center">
+  <img src="https://i.imgur.com/LyHic3i.gif" width="100%"/>
+</p>
 
 <p align="center">
   <a href="https://github.com/Kyle-Tech2027">
@@ -75,7 +79,9 @@ Dont forget to fork 🍴 & star 🌟 repo😇
   </a>
 </p>
 
----
+<p align="center">
+  <img src="https://i.imgur.com/LyHic3i.gif" width="100%"/>
+</p>
 
 <h3>1. Fork This Repository</h3>
 <p>
@@ -84,8 +90,13 @@ Dont forget to fork 🍴 & star 🌟 repo😇
     <img title="KYLE-XMD" src="https://img.shields.io/badge/FORK-KYLE--XMD?color=blue&style=for-the-badge&logo=stackshare">
   </a>
 </p>
+<p align="center">
+  <img src="https://media2.giphy.com/media/W9tBvzTXkQopi/giphy.gif" width="200"/>
+</p>
 
----
+<p align="center">
+  <img src="https://i.imgur.com/LyHic3i.gif" width="100%"/>
+</p>
 
 <h3>2. Get Session ID</h3>
 <p>You will need a session ID to run the KYLE-XMD. Click the button below to obtain your session ID. If there is any issue loading the site, try using a VPN:</p>
@@ -105,11 +116,15 @@ Dont forget to fork 🍴 & star 🌟 repo😇
   <img alt='QR Code' src='https://img.shields.io/badge/Get%20QR%20Code-cyan?style=for-the-badge&logo=opencv&logoColor=black'/>
 </a>
 
----
+<p align="center">
+  <img src="https://i.imgur.com/LyHic3i.gif" width="100%"/>
+</p>
 
 <h2 align="center">KYLE XMD DEPLOYMENT OPTIONS</h2>
 
----
+<p align="center">
+  <img src="https://i.imgur.com/LyHic3i.gif" width="100%"/>
+</p>
 
 <div align="center">
   <table>
@@ -166,14 +181,19 @@ Dont forget to fork 🍴 & star 🌟 repo😇
   </table>
 </div>
 
----
+<p align="center">
+  <img src="https://i.imgur.com/LyHic3i.gif" width="100%"/>
+</p>
 
 <h2 align="center"> Project Owners </h2>
 <p align="center">
   THANK YOU FOR CHOOSING KYLE-XMD! 🇹🇿
 </p>
 
----
+<p align="center">
+  <img src=<p align="center">
+  <img src="https://i.imgur.com/LyHic3i.gif" width="100%"/>
+</p>
 
 <h2 align="center"> ⚠️ Disclaimer ⚠️</h2>
 <p align="center">
@@ -182,7 +202,9 @@ Dont forget to fork 🍴 & star 🌟 repo😇
 
 <pre>Made By Kyle-Tech2027 From Dodoma, Tanzania 🇹🇿</pre>
 
----
+<p align="center">
+  <img src="https://i.imgur.com/LyHic3i.gif" width="100%"/>
+</p>
 
 <h2 align="center">📞 Contact Me</h2>
 
@@ -198,8 +220,12 @@ Dont forget to fork 🍴 & star 🌟 repo😇
   </a>
 </p>
 
----
-
+<p align="center">
+  <img src="https://i.imgur.com/LyHic3i.gif" width="100%"/>
+</p>
+<p align="center">
+  <img src="https://i.imgur.com/LyHic3i.gif" width="100%"/>
+</p>
 <p align="center">
   <img src='https://i.imgur.com/LyHic3i.gif'/>
 </p>
