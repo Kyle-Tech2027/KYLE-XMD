@@ -59,7 +59,7 @@ Dont forget to fork 🍴 & star 🌟 repo😇
 </p>
 
 <p align="center">
-  <img src="https://profile-counter.glitch.me/KYLE-XMD/count.svg" alt="Kyle-Tech2027 :: Visitor's Count"/>
+  <img src="https://komarev.com/ghpvc/?username=Kyle-Tech2027&label=Visitor%27s%20Count&color=blueviolet&style=flat" alt="Kyle-Tech2027 :: Visitor's Count"/>
 </p>
 
 <p align="center">
