@@ -225,6 +225,12 @@ app.get('/pair', async (req, res) => {
   const folder = '/tmp/pair-' + number
   fs.rmSync(folder, { recursive: true, force: true })
   let sent = false
+  let finished = false
+  let finish
+  const done = new Promise(r => finish = r)
+  const end = () => { if (!finished) { finished = true; finish() } }
+  setTimeout(end, 240000)
+  waitUntil(done)
 
   async function startPair() {
     const { state, saveCreds } = await useMultiFileAuthState(folder)
@@ -244,6 +250,7 @@ app.get('/pair', async (req, res) => {
         } catch (e) {
           console.log(e)
           if (!res.headersSent) res.json({ error: 'failed, try again.' })
+          end()
         }
       }, 3000)
     }
@@ -257,13 +264,16 @@ app.get('/pair', async (req, res) => {
           const id = 'KYLE-XMD~' + zlib.gzipSync(JSON.stringify(files)).toString('base64')
           await sock.sendMessage(number + '@s.whatsapp.net', { text: id })
         } catch (e) { console.log(e) }
-        setTimeout(() => { sock.end(); fs.rmSync(folder, { recursive: true, force: true }) }, 2000)
+        setTimeout(() => { sock.end(); fs.rmSync(folder, { recursive: true, force: true }); end() }, 2000)
       }
-      if (connection === 'close' && lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut) startPair()
+      if (connection === 'close' && !finished) {
+        if (lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut) startPair()
+        else end()
+      }
     })
   }
 
-  startPair().catch(() => { if (!res.headersSent) res.json({ error: 'failed, try again.' }) })
+  startPair().catch(() => { if (!res.headersSent) res.json({ error: 'failed, try again.' }); end() })
 })
 
 app.listen(process.env.SERVER_PORT || process.env.PORT || 3000, () => console.log('Pairing website is live'))
