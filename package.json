@@ -12,6 +12,7 @@
     "pino": "latest",
     "wa-sticker-formatter": "latest","yt-search": "latest",
     "@distube/ytdl-core": "latest",
-    "@vercel/functions": "^3.0.0"
+    "@vercel/functions": "^3.0.0",
+    "mongodb": "latest"
   }
 }
