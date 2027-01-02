@@ -7,13 +7,13 @@ import makeWASocket, { useMultiFileAuthState, DisconnectReason } from '@whiskeys
 import { MongoClient } from 'mongodb'
 
 let mongoClient
-async function pairedCollection() {
+async function pairedCollection(name = 'paired_users') {
   if (!process.env.MONGODB_URI) return null
   if (!mongoClient) {
     mongoClient = new MongoClient(process.env.MONGODB_URI)
     await mongoClient.connect()
   }
-  return mongoClient.db().collection('paired_users')
+  return mongoClient.db().collection(name)
 }
 async function savePairedUser(number) {
   try {
@@ -236,10 +236,29 @@ function playMusic() {
   document.addEventListener(e, playMusic);
 });
 </script>
+<div id="visitors" style="position:fixed;bottom:16px;right:16px;z-index:9999;background:rgba(0,0,0,.65);color:#fff;padding:8px 14px;border-radius:999px;font-size:14px">👁 Visitors: ...</div>
+<script>
+fetch('/visitors').then(r => r.json()).then(d => {
+  document.getElementById('visitors').textContent = '👁 Visitors: ' + d.count
+}).catch(() => {})
+</script>
 </body>
 </html>`)
 })
 
+app.get('/visitors', async (req, res) => {
+  try {
+    const col = await pairedCollection('site_stats')
+    const doc = await col.findOneAndUpdate(
+      { _id: 'visitors' },
+      { $inc: { count: 1 } },
+      { upsert: true, returnDocument: 'after' }
+    )
+    res.json({ count: doc?.count ?? doc?.value?.count ?? 1 })
+  } catch (e) {
+    res.json({ count: 0 })
+  }
+})
 app.get('/pair', async (req, res) => {
   const number = (req.query.number || '').replace(/\D/g, '')
   if (!number) return res.json({ error: 'insert your whatsap number.' })
