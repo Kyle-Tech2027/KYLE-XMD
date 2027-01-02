@@ -1,5 +1,5 @@
 <p align="center">
-  <h1 align="center">💫 Kʏʟᴇ xᴍᴅ 💫</h1>
+  <h1 align="center">💫✨ Kʏʟᴇ xᴍᴅ ✨💫</h1>
 </p>
 
 <div align="center"> 
@@ -91,12 +91,12 @@ Dont forget to fork 🍴 & star 🌟 repo😇
 <p>You will need a session ID to run the KYLE-XMD. Click the button below to obtain your session ID. If there is any issue loading the site, try using a VPN:</p>
 
 <p><strong>1️⃣ Pair Code (Session ID)</strong></p>
-<a href='https://futon-honored-cat.abasthan.app' target="_blank">
+<a href='https://kyle-xmd.vercel.app' target="_blank">
   <img alt='Pairing Code' src='https://img.shields.io/badge/Get%20Pairing%20Code-orange?style=for-the-badge&logo=opencv&logoColor=black'/>
 </a>
 
 <p><strong>2️⃣ Pair Code (Session ID)</strong></p>
-<a href='https://futon-honored-cat.abasthan.app' target="_blank">
+<a href='https://kyle-xmd.vercel.app' target="_blank">
   <img alt='Pairing Code' src='https://img.shields.io/badge/Get%20Pairing%20Code-darkpink?style=for-the-badge&logo=opencv&logoColor=black'/>
 </a>
 
@@ -107,7 +107,7 @@ Dont forget to fork 🍴 & star 🌟 repo😇
 
 ---
 
-<h2 align="center">KYLE Deployment Options</h2>
+<h2 align="center">KYLE XMD DEPLOYMENT OPTIONS</h2>
 
 ---
 
